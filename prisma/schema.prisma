@@ -1,0 +1,347 @@
+// Tillu Enterprise SaaS — Normalized PostgreSQL Schema (Prisma ORM)
+// Safe migration instructions:
+//   1. Set DATABASE_URL in .env.local
+//   2. Back up ./data/submissions.json and ./data/saas-admin.json
+//   3. Run: npx prisma generate && npx prisma migrate dev --name saas_admin
+//   4. Run: node scripts/migrate-json-to-prisma.mjs --dry-run
+//   5. Run: node scripts/migrate-json-to-prisma.mjs --execute (non-destructive)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  super_admin
+  admin
+  sales_manager
+  event_manager
+  support_staff
+}
+
+enum OrgStatus {
+  active
+  trial
+  suspended
+}
+
+enum EventFormat {
+  virtual
+  hybrid
+  in_person
+  webinar
+  trade_show
+  job_fair
+}
+
+enum EventStatus {
+  draft
+  published
+  unpublished
+  archived
+}
+
+enum DeploymentMode {
+  hosted_by_tillu
+  self_managed
+}
+
+enum SubscriptionPlan {
+  standard
+  essential
+  enterprise
+  custom
+}
+
+enum SubscriptionStatus {
+  pending
+  active
+  past_due
+  paused
+  cancelled
+  expired
+}
+
+enum LeadStatus {
+  new
+  in_progress
+  contacted
+  qualified
+  closed
+}
+
+enum PaymentStatus {
+  pending
+  succeeded
+  failed
+  refunded
+}
+
+model AdminUser {
+  id             String      @id @default(cuid())
+  email          String      @unique
+  name           String
+  role           AdminRole   @default(support_staff)
+  passwordHash   String
+  active         Boolean     @default(true)
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  lastLoginAt    DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  auditLogs      AuditLog[]
+  assignedNotes  InternalNote[]
+
+  @@index([role])
+  @@index([active])
+}
+
+model Organization {
+  id           String       @id @default(cuid())
+  name         String
+  slug         String       @unique
+  industry     String?
+  country      String?
+  status       OrgStatus    @default(active)
+  primaryEmail String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  memberships  OrganizationMembership[]
+  customers    Customer[]
+  events       Event[]
+  subscriptions Subscription[]
+  invoices     Invoice[]
+  adminUsers   AdminUser[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrganizationMembership {
+  id             String       @id @default(cuid())
+  organizationId String
+  email          String
+  role           String       @default("member")
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, email])
+  @@index([email])
+}
+
+model Customer {
+  id             String       @id @default(cuid())
+  organizationId String
+  fullName       String
+  email          String
+  phone          String?
+  jobTitle       String?
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, email])
+  @@index([email])
+  @@index([organizationId])
+}
+
+model Event {
+  id                String       @id @default(cuid())
+  organizationId    String
+  name              String
+  description       String
+  eventType         EventFormat  @default(hybrid)
+  status            EventStatus  @default(draft)
+  startDate         DateTime
+  endDate           DateTime
+  expectedAttendees Int          @default(0)
+  registrationInfo  String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([startDate])
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  organizationId       String
+  deploymentMode       DeploymentMode     @default(hosted_by_tillu)
+  plan                 SubscriptionPlan   @default(standard)
+  status               SubscriptionStatus @default(pending)
+  standCount           Int                @default(1)
+  monthlyRateGbp       Int?
+  stripeCustomerId     String?
+  stripeSubscriptionId String?            @unique
+  startDate            DateTime
+  renewalDate          DateTime?
+  expiryDate           DateTime?
+  notes                String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  organization         Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invoices             Invoice[]
+  payments             PaymentRecord[]
+
+  @@index([organizationId, status])
+  @@index([plan])
+  @@index([stripeCustomerId])
+}
+
+model WebhookEvent {
+  id          String   @id
+  provider    String   @default("stripe")
+  eventType   String
+  processedAt DateTime @default(now())
+
+  @@index([provider, processedAt])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  invoiceNumber  String        @unique
+  organizationId String
+  subscriptionId String?
+  amountGbp      Int
+  status         PaymentStatus @default(pending)
+  externalRef    String?
+  issuedAt       DateTime      @default(now())
+  dueAt          DateTime?
+
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  payments       PaymentRecord[]
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model PaymentRecord {
+  id             String        @id @default(cuid())
+  subscriptionId String?
+  invoiceId      String?
+  provider       String
+  externalTxnId  String?       @unique
+  amountGbp      Int
+  status         PaymentStatus @default(pending)
+  recordedAt     DateTime      @default(now())
+
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  invoice        Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([recordedAt])
+}
+
+model ContactSubmission {
+  id           String     @id @default(cuid())
+  name         String
+  email        String
+  phone        String?
+  subject      String
+  message      String
+  source       String     @default("contact_page")
+  status       LeadStatus @default(new)
+  assignedTo   String?
+  emailStatus  String     @default("not_configured")
+  crmStatus    String     @default("not_configured")
+  ipHash       String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model DemoRequest {
+  id                String     @id @default(cuid())
+  fullName          String
+  businessEmail     String
+  company           String
+  role              String?
+  phone             String?
+  eventType         String
+  expectedAttendees String
+  targetTimeline    String
+  preferredContact  String     @default("video-call")
+  goals             String?
+  status            LeadStatus @default(new)
+  assignedTo        String?
+  emailStatus       String     @default("not_configured")
+  crmStatus         String     @default("not_configured")
+  ipHash            String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@index([businessEmail])
+  @@index([status])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String   @default("website")
+  ipHash    String?
+  createdAt DateTime @default(now())
+}
+
+model InternalNote {
+  id          String     @id @default(cuid())
+  entityType  String
+  entityId    String
+  authorId    String?
+  authorName  String
+  body        String
+  createdAt   DateTime   @default(now())
+
+  author      AdminUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id         String   @id @default(cuid())
+  category   String
+  title      String
+  detail     String
+  entityType String?
+  entityId   String?
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([read, createdAt])
+}
+
+model AuditLog {
+  id         String     @id @default(cuid())
+  actorId    String?
+  actorEmail String
+  actorRole  String
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipHash     String?
+  createdAt  DateTime   @default(now())
+
+  actor      AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
