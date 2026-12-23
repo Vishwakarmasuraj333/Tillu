@@ -427,7 +427,7 @@ export function AdminShell({ tokenConfigured }: { tokenConfigured: boolean }) {
       {/* Deep Navy Enterprise Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col bg-[#071426] text-slate-200 transition-transform duration-300 lg:static lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-64 shrink-0 flex-col bg-[#071426] text-slate-200 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -598,11 +598,16 @@ export function AdminShell({ tokenConfigured }: { tokenConfigured: boolean }) {
               {notifOpen && (
                 <div
                   className={cn(
-                    "absolute right-0 mt-2 w-80 overflow-hidden rounded-2xl border shadow-xl",
+                    "absolute right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border shadow-2xl",
                     cardBg
                   )}
                 >
-                  <div className="flex items-center justify-between border-b border-slate-200/70 px-4 py-3 dark:border-slate-800">
+                  <div
+                    className={cn(
+                      "flex items-center justify-between border-b px-4 py-3",
+                      dark ? "border-slate-800" : "border-slate-100"
+                    )}
+                  >
                     <span className="text-xs font-semibold">Notifications</span>
                     <button
                       type="button"
@@ -612,7 +617,12 @@ export function AdminShell({ tokenConfigured }: { tokenConfigured: boolean }) {
                       Mark all read
                     </button>
                   </div>
-                  <div className="max-h-72 divide-y divide-slate-200/60 overflow-y-auto dark:divide-slate-800">
+                  <div
+                    className={cn(
+                      "max-h-72 divide-y overflow-y-auto",
+                      dark ? "divide-slate-800" : "divide-slate-100"
+                    )}
+                  >
                     {dashboard.data.notifications.length === 0 ? (
                       <p className="p-5 text-center text-xs text-slate-500">
                         No notifications yet.
@@ -626,8 +636,11 @@ export function AdminShell({ tokenConfigured }: { tokenConfigured: boolean }) {
                             if (!n.read) void markOneRead(n.id);
                           }}
                           className={cn(
-                            "block w-full p-3.5 text-left text-xs transition hover:bg-slate-500/10",
-                            !n.read && (dark ? "bg-blue-950/30" : "bg-blue-50/70")
+                            "block w-full p-3.5 text-left text-xs transition",
+                            dark
+                              ? "hover:bg-slate-800/60"
+                              : "hover:bg-slate-50",
+                            !n.read && (dark ? "bg-blue-950/35" : "bg-blue-50/75")
                           )}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -636,7 +649,14 @@ export function AdminShell({ tokenConfigured }: { tokenConfigured: boolean }) {
                               <span className="h-2 w-2 shrink-0 rounded-full bg-[#287BFF]" />
                             )}
                           </div>
-                          <p className="mt-0.5 text-slate-500">{n.detail}</p>
+                          <p
+                            className={cn(
+                              "mt-0.5",
+                              dark ? "text-slate-400" : "text-slate-500"
+                            )}
+                          >
+                            {n.detail}
+                          </p>
                         </button>
                       ))
                     )}
@@ -649,27 +669,73 @@ export function AdminShell({ tokenConfigured }: { tokenConfigured: boolean }) {
 
         {/* Active Module Content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          {/* Compact mobile global search */}
+          <div className="relative mb-4 md:hidden">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={globalQuery}
+              onChange={(e) => setGlobalQuery(e.target.value)}
+              placeholder="Search leads, orgs & records..."
+              className={cn(
+                "w-full rounded-xl border py-2.5 pr-3 pl-9 text-xs focus:border-[#287BFF] focus:outline-none",
+                dark
+                  ? "border-slate-700 bg-[#0B1730] text-white placeholder:text-slate-500"
+                  : "border-slate-200 bg-white text-slate-900 placeholder:text-slate-400"
+              )}
+            />
+          </div>
+
           {activeNav === "overview" && (
             <div className="space-y-6">
               {/* Honest Integration Banner */}
               <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-emerald-800">
+                <span
+                  className={cn(
+                    "rounded-full px-3 py-1 font-semibold",
+                    dark
+                      ? "border border-emerald-500/30 bg-emerald-950/40 text-emerald-300"
+                      : "bg-emerald-100 text-emerald-800"
+                  )}
+                >
                   ● Admin Auth &amp; RBAC Active
                 </span>
                 <span
                   className={cn(
                     "rounded-full px-3 py-1 font-semibold",
                     dashboard.integrations.emailConfigured
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-amber-100 text-amber-800"
+                      ? dark
+                        ? "border border-emerald-500/30 bg-emerald-950/40 text-emerald-300"
+                        : "bg-emerald-100 text-emerald-800"
+                      : dark
+                        ? "border border-amber-500/30 bg-amber-950/40 text-amber-300"
+                        : "bg-amber-100 text-amber-800"
                   )}
                 >
                   ● Email (Resend): {dashboard.integrations.emailConfigured ? "Connected" : "Pending Config"}
                 </span>
-                <span className="rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-800">
+                <span
+                  className={cn(
+                    "rounded-full px-3 py-1 font-semibold",
+                    dashboard.integrations.paymentGatewayConfigured
+                      ? dark
+                        ? "border border-emerald-500/30 bg-emerald-950/40 text-emerald-300"
+                        : "bg-emerald-100 text-emerald-800"
+                      : dark
+                        ? "border border-amber-500/30 bg-amber-950/40 text-amber-300"
+                        : "bg-amber-100 text-amber-800"
+                  )}
+                >
                   ● Billing Gateway: {dashboard.integrations.paymentGatewayConfigured ? "Configured" : "Pending (Stripe)"}
                 </span>
-                <span className="rounded-full bg-slate-200 px-3 py-1 font-semibold text-slate-700">
+                <span
+                  className={cn(
+                    "rounded-full px-3 py-1 font-semibold",
+                    dark
+                      ? "border border-slate-700 bg-slate-800/80 text-slate-300"
+                      : "bg-slate-200 text-slate-700"
+                  )}
+                >
                   ● 3D Event Engine: External Integration Pending
                 </span>
               </div>
@@ -743,14 +809,26 @@ export function AdminShell({ tokenConfigured }: { tokenConfigured: boolean }) {
                   {dashboard.data.demoRequests.length === 0 ? (
                     <p className="text-xs text-slate-500">No demo requests yet.</p>
                   ) : (
-                    <ul className="divide-y divide-slate-200/70 text-xs dark:divide-slate-800">
+                    <ul
+                      className={cn(
+                        "divide-y text-xs",
+                        dark ? "divide-slate-800" : "divide-slate-100"
+                      )}
+                    >
                       {dashboard.data.demoRequests.slice(0, 5).map((d) => (
-                        <li key={d.id} className="flex items-center justify-between py-2.5">
-                          <div>
-                            <p className="font-semibold">{d.fullName}</p>
-                            <p className="text-slate-500">{d.company} · {d.eventType}</p>
+                        <li key={d.id} className="flex items-center justify-between gap-3 py-2.5">
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold">{d.fullName}</p>
+                            <p
+                              className={cn(
+                                "truncate",
+                                dark ? "text-slate-400" : "text-slate-500"
+                              )}
+                            >
+                              {d.company} · {d.eventType}
+                            </p>
                           </div>
-                          <span className="font-mono text-slate-400">
+                          <span className="shrink-0 font-mono text-slate-400">
                             {new Date(d.createdAt).toLocaleDateString("en-GB")}
                           </span>
                         </li>
@@ -764,16 +842,28 @@ export function AdminShell({ tokenConfigured }: { tokenConfigured: boolean }) {
                   {dashboard.data.auditLogs.length === 0 ? (
                     <p className="text-xs text-slate-500">No audit activity yet.</p>
                   ) : (
-                    <ul className="divide-y divide-slate-200/70 text-xs dark:divide-slate-800">
+                    <ul
+                      className={cn(
+                        "divide-y text-xs",
+                        dark ? "divide-slate-800" : "divide-slate-100"
+                      )}
+                    >
                       {dashboard.data.auditLogs.slice(0, 5).map((log) => (
-                        <li key={log.id} className="flex items-center justify-between py-2.5">
-                          <div>
-                            <p className="font-mono font-semibold text-[#287BFF]">
+                        <li key={log.id} className="flex items-center justify-between gap-3 py-2.5">
+                          <div className="min-w-0">
+                            <p className="truncate font-mono font-semibold text-[#287BFF]">
                               {log.action}
                             </p>
-                            <p className="text-slate-500">{log.actorEmail}</p>
+                            <p
+                              className={cn(
+                                "truncate",
+                                dark ? "text-slate-400" : "text-slate-500"
+                              )}
+                            >
+                              {log.actorEmail}
+                            </p>
                           </div>
-                          <span className="font-mono text-slate-400">
+                          <span className="shrink-0 font-mono text-slate-400">
                             {new Date(log.createdAt).toLocaleTimeString("en-GB")}
                           </span>
                         </li>
