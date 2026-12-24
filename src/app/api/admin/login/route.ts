@@ -4,9 +4,9 @@ import {
   mutateSaasStore,
   verifyPassword,
 } from "@/lib/admin-store";
+import { checkDistributedRateLimit } from "@/lib/cache";
 import {
   ADMIN_COOKIE_NAME,
-  checkRateLimit,
   createAdminSessionCookie,
   getClientIp,
   shouldUseSecureCookie,
@@ -14,15 +14,17 @@ import {
   verifySameOriginCsrf,
 } from "@/lib/security";
 import { hashIp } from "@/lib/storage";
+import { adminLoginSchema } from "@/schemas/admin";
 import type { AdminSessionUser } from "@/types/admin";
 
 export async function POST(request: Request) {
   const configuredToken = process.env.ADMIN_API_TOKEN;
-  if (!configuredToken) {
+  const sessionSecret = process.env.ADMIN_SESSION_SECRET;
+  if (!configuredToken && !sessionSecret) {
     return NextResponse.json(
       {
         ok: false,
-        message: "ADMIN_API_TOKEN is not configured on this server.",
+        message: "Admin authentication is not configured on this server.",
       },
       { status: 503 }
     );
@@ -36,7 +38,7 @@ export async function POST(request: Request) {
   }
 
   const ipHash = hashIp(getClientIp(request));
-  const limit = checkRateLimit(`admin-login:${ipHash || "anon"}`, 10, 10 * 60 * 1000);
+  const limit = await checkDistributedRateLimit(`admin-login:${ipHash || "anon"}`, 10, 10 * 60);
   if (!limit.allowed) {
     return NextResponse.json(
       { ok: false, message: "Too many sign-in attempts. Please wait and retry." },
@@ -44,59 +46,55 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { token?: string; email?: string; password?: string };
+  let rawBody: unknown;
   try {
-    body = (await request.json()) as {
-      token?: string;
-      email?: string;
-      password?: string;
-    };
+    rawBody = await request.json();
   } catch {
     return NextResponse.json(
       { ok: false, message: "Invalid JSON payload." },
       { status: 400 }
     );
   }
+  if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+    return NextResponse.json(
+      { ok: false, message: "Invalid JSON object payload." },
+      { status: 400 }
+    );
+  }
+  const body = rawBody as {
+    token?: unknown;
+    email?: unknown;
+    password?: unknown;
+    rememberMe?: unknown;
+  };
 
   let sessionUser: AdminSessionUser | null = null;
+  let rememberMe = false;
 
-  // Mode A: Root Operator Token Login (Super Admin)
-  if (typeof body.token === "string" && body.token.trim().length > 0) {
-    const provided = body.token.trim();
-    if (!timingSafeTokenEqual(provided, configuredToken)) {
-      await appendAuditLog({
-        actorId: null,
-        actorEmail: "unknown",
-        actorRole: "unauthenticated",
-        action: "auth.login_failed",
-        entityType: "session",
-        metadata: { method: "operator_token" },
-        ipHash,
-      });
+  // Mode A: Individual Email + Password RBAC Account Login (primary method)
+  if ("email" in body || "password" in body) {
+    const parsed = adminLoginSchema.safeParse({
+      email: body.email,
+      password: body.password,
+      rememberMe: Boolean(body.rememberMe),
+    });
+    if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, message: "Invalid admin access token." },
+        { ok: false, message: "Invalid email or password." },
         { status: 401 }
       );
     }
-    sessionUser = {
-      userId: "root_operator",
-      email: "operator@tillu.co.uk",
-      name: "Tillu Super Admin",
-      role: "super_admin",
-      organizationId: null,
-    };
-  } else if (
-    typeof body.email === "string" &&
-    typeof body.password === "string"
-  ) {
-    // Mode B: Individual RBAC Staff Account Login (scrypt-verified)
-    const emailNormalized = body.email.trim().toLowerCase();
+
+    rememberMe = Boolean(parsed.data.rememberMe);
+    const emailNormalized = parsed.data.email.toLowerCase();
+    const candidatePassword = parsed.data.password;
+
     const matched = await mutateSaasStore((store) => {
       const user = store.adminUsers.find(
         (u) => u.email.toLowerCase() === emailNormalized
       );
       if (!user || !user.active) return null;
-      if (!verifyPassword(body.password ?? "", user.passwordHash)) return null;
+      if (!verifyPassword(candidatePassword, user.passwordHash)) return null;
       user.lastLoginAt = new Date().toISOString();
       user.updatedAt = user.lastLoginAt;
       return user;
@@ -105,15 +103,16 @@ export async function POST(request: Request) {
     if (!matched) {
       await appendAuditLog({
         actorId: null,
-        actorEmail: emailNormalized || "unknown",
+        actorEmail: emailNormalized,
         actorRole: "unauthenticated",
         action: "auth.login_failed",
         entityType: "session",
         metadata: { method: "password" },
         ipHash,
       });
+      // Generic message prevents account enumeration
       return NextResponse.json(
-        { ok: false, message: "Invalid email or password, or account inactive." },
+        { ok: false, message: "Invalid email or password." },
         { status: 401 }
       );
     }
@@ -125,14 +124,43 @@ export async function POST(request: Request) {
       role: matched.role,
       organizationId: matched.organizationId,
     };
+  } else if (
+    configuredToken &&
+    typeof body.token === "string" &&
+    body.token.trim().length > 0
+  ) {
+    // Mode B: Backward-compatible emergency operator API token access
+    const provided = body.token.trim();
+    if (provided.length > 512 || !timingSafeTokenEqual(provided, configuredToken)) {
+      await appendAuditLog({
+        actorId: null,
+        actorEmail: "unknown",
+        actorRole: "unauthenticated",
+        action: "auth.login_failed",
+        entityType: "session",
+        metadata: { method: "operator_token" },
+        ipHash,
+      });
+      return NextResponse.json(
+        { ok: false, message: "Invalid credentials." },
+        { status: 401 }
+      );
+    }
+    sessionUser = {
+      userId: "root_operator",
+      email: "operator@tillu.co.uk",
+      name: "Tillu Super Admin",
+      role: "super_admin",
+      organizationId: null,
+    };
   } else {
     return NextResponse.json(
-      { ok: false, message: "Provide an operator token or email and password." },
+      { ok: false, message: "Email and password are required." },
       { status: 400 }
     );
   }
 
-  const session = createAdminSessionCookie(sessionUser);
+  const session = createAdminSessionCookie(sessionUser, rememberMe);
   if (!session) {
     return NextResponse.json(
       { ok: false, message: "Failed to initialize session." },
@@ -147,6 +175,7 @@ export async function POST(request: Request) {
     action: "auth.login_succeeded",
     entityType: "session",
     entityId: sessionUser.userId,
+    metadata: { rememberMe },
     ipHash,
   });
 

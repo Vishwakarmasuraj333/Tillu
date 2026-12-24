@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, HeartHandshake, MapPin, Sparkles } from "lucide-react";
 import { AboutShowcaseTabs } from "@/components/sections/AboutShowcaseTabs";
+import { ProfessionalsHandsShowcase } from "@/components/sections/ProfessionalsHandsShowcase";
 import { TestimonialSection } from "@/components/sections/TestimonialSection";
 import { CtaAndNewsletterSection } from "@/components/sections/CtaAndNewsletterSection";
 import {
@@ -141,23 +142,10 @@ export default function AboutPage() {
         />
 
         <div className="relative z-10 mx-auto max-w-7xl space-y-24 px-5 sm:px-8 lg:space-y-28">
-          {/* Professional's Hands — 2-photo hall/auditorium cutout floating cleanly */}
+          {/* Professional's Hands — 3 official venue cards dropping one-by-one from the top */}
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="relative lg:col-span-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-[#7772FF]/28 via-[#287BFF]/20 to-[#48D8FF]/22 blur-2xl"
-              />
-              <ImageReveal
-                direction="left-to-right"
-                className="relative flex items-center justify-center rounded-[2rem]"
-              >
-                <img
-                  src="/official/about-support.png"
-                  alt="Tillu virtual exhibition hall and keynote auditorium"
-                  className="w-full max-w-[560px] object-contain drop-shadow-[0_28px_56px_rgba(2,6,23,0.75)] transition-transform duration-700 hover:scale-[1.025]"
-                />
-              </ImageReveal>
+              <ProfessionalsHandsShowcase />
             </div>
 
             <Reveal direction="right" className="lg:col-span-6">
@@ -234,7 +222,7 @@ export default function AboutPage() {
 
       {/* Section 5: International Offices */}
       <section className="relative overflow-hidden border-t border-white/8 bg-[#050819] py-20 sm:py-24">
-        <AnimatedBackground variant="halo" />
+        <AnimatedBackground variant="wave" />
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div>

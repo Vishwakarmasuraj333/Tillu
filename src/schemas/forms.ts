@@ -33,6 +33,7 @@ export const contactFormSchema = z.object({
   source: z.enum(["contact_page", "home_footer", "pricing_page"]),
   // Anti-spam honeypot field — must stay empty for legitimate users
   companyWebsite: z.string().max(0, "Invalid submission.").optional(),
+  recaptchaToken: z.string().optional(),
   turnstileToken: z.string().optional(),
 });
 
@@ -82,6 +83,7 @@ export const demoRequestSchema = z.object({
   goals: z.string().trim().max(2000),
   // Anti-spam honeypot field
   companyWebsite: z.string().max(0, "Invalid submission.").optional(),
+  recaptchaToken: z.string().optional(),
   turnstileToken: z.string().optional(),
 });
 

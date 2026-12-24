@@ -1031,7 +1031,8 @@ export function WorkspaceShell({ authConfigured }: { authConfigured: boolean }) 
                 <h2 className="text-lg font-semibold">Subscription &amp; Billing</h2>
                 <p className="mt-1 text-xs text-slate-400">
                   Hosted by Tillu: Standard £99 · Essential £199 · Enterprise £299 per
-                  stand/month. Self Managed: custom quote.
+                  stand/month. Self Managed V1.0: Standard £10,000 · Essential £20,000 ·
+                  Enterprise £30,000 one-time.
                 </p>
 
                 {!data.integrations.stripeConfigured ? (

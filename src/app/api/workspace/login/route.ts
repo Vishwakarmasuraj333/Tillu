@@ -39,15 +39,22 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { email?: string; password?: string };
+  let rawBody: unknown;
   try {
-    body = (await request.json()) as { email?: string; password?: string };
+    rawBody = await request.json();
   } catch {
     return NextResponse.json(
       { ok: false, message: "Invalid JSON payload." },
       { status: 400 }
     );
   }
+  if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+    return NextResponse.json(
+      { ok: false, message: "Invalid JSON object payload." },
+      { status: 400 }
+    );
+  }
+  const body = rawBody as { email?: unknown; password?: unknown };
 
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
@@ -55,6 +62,16 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { ok: false, message: "Email and password are required." },
       { status: 400 }
+    );
+  }
+  // Guard scrypt against oversized password CPU DoS
+  if (password.length > 256) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "Invalid credentials, inactive account, or no organization assigned.",
+      },
+      { status: 401 }
     );
   }
 

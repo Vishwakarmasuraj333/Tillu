@@ -1,10 +1,10 @@
 /**
  * Safe, non-destructive JSON -> PostgreSQL migration helper for Tillu SaaS.
  *
- * Covers ALL 14 Prisma models:
+ * Covers ALL 16 Prisma models:
  *   NewsletterSubscriber, ContactSubmission (+ LeadMeta), DemoRequest (+ LeadMeta),
- *   Organization, OrganizationMembership, AdminUser, Customer, Event,
- *   Subscription, Invoice, PaymentRecord, InternalNote, Notification, AuditLog.
+ *   Organization, OrganizationMembership, AdminUser, PasswordResetToken, Customer, Event,
+ *   Subscription, WebhookEvent, Invoice, PaymentRecord, InternalNote, Notification, AuditLog.
  *
  * Features:
  *   - Preserves original JSON files untouched (never deletes or overwrites).
@@ -70,6 +70,8 @@ async function run() {
     notes: [],
     notifications: [],
     auditLogs: [],
+    passwordResetTokens: [],
+    processedWebhookEvents: [],
   });
 
   const contacts = asArray(submissions.contacts);
@@ -87,6 +89,8 @@ async function run() {
   const notes = asArray(saas.notes);
   const notifications = asArray(saas.notifications);
   const auditLogs = asArray(saas.auditLogs);
+  const passwordResetTokens = asArray(saas.passwordResetTokens);
+  const processedWebhookEvents = asArray(saas.processedWebhookEvents);
 
   const metaByKey = new Map(
     leadMeta.map((m) => [`${m.entityType}:${m.entityId}`, m])
@@ -109,6 +113,7 @@ async function run() {
     organizations: organizations.length,
     memberships: memberships.length,
     adminUsers: adminUsers.length,
+    passwordResetTokens: passwordResetTokens.length,
     customers: customers.length,
     events: events.length,
     subscriptions: subscriptions.length,
@@ -117,6 +122,7 @@ async function run() {
     notes: notes.length,
     notifications: notifications.length,
     auditLogs: auditLogs.length,
+    webhookEvents: processedWebhookEvents.length,
   };
 
   console.log("=== Tillu JSON -> PostgreSQL Migration Summary ===");
@@ -136,7 +142,7 @@ async function run() {
 
   if (!execute && !verifyOnly) {
     console.log(
-      "\nDRY RUN COMPLETE. All 14 model counts & integrity checks verified. No database writes were made and no JSON files were modified."
+      "\nDRY RUN COMPLETE. All 16 model counts & integrity checks verified. No database writes were made and no JSON files were modified."
     );
     return;
   }
@@ -296,8 +302,27 @@ async function run() {
                     ? u.organizationId
                     : null,
                 lastLoginAt: u.lastLoginAt ? asDate(u.lastLoginAt) : null,
+                passwordChangedAt: u.passwordChangedAt
+                  ? asDate(u.passwordChangedAt)
+                  : null,
                 createdAt: asDate(u.createdAt),
                 updatedAt: asDate(u.updatedAt || u.createdAt),
+              },
+              update: {},
+            });
+          }
+
+          for (const t of passwordResetTokens) {
+            if (!t.userId || !userIds.has(t.userId) || !t.tokenHash) continue;
+            await tx.passwordResetToken.upsert({
+              where: { tokenHash: t.tokenHash },
+              create: {
+                id: t.id,
+                userId: t.userId,
+                tokenHash: t.tokenHash,
+                expiresAt: asDate(t.expiresAt),
+                usedAt: t.usedAt ? asDate(t.usedAt) : null,
+                createdAt: asDate(t.createdAt),
               },
               update: {},
             });
@@ -465,6 +490,19 @@ async function run() {
               update: {},
             });
           }
+
+          for (const eventId of processedWebhookEvents) {
+            if (typeof eventId !== "string" || !eventId.trim()) continue;
+            await tx.webhookEvent.upsert({
+              where: { id: eventId },
+              create: {
+                id: eventId,
+                provider: "stripe",
+                eventType: "migrated_processed_event",
+              },
+              update: {},
+            });
+          }
         },
         { timeout: 60000 }
       );
@@ -479,6 +517,7 @@ async function run() {
       organizations: await prisma.organization.count(),
       memberships: await prisma.organizationMembership.count(),
       adminUsers: await prisma.adminUser.count(),
+      passwordResetTokens: await prisma.passwordResetToken.count(),
       customers: await prisma.customer.count(),
       events: await prisma.event.count(),
       subscriptions: await prisma.subscription.count(),
@@ -487,6 +526,7 @@ async function run() {
       notes: await prisma.internalNote.count(),
       notifications: await prisma.notification.count(),
       auditLogs: await prisma.auditLog.count(),
+      webhookEvents: await prisma.webhookEvent.count(),
     };
 
     console.log("\n=== Post-Migration Count Verification ===");

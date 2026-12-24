@@ -4,31 +4,66 @@ import { motion } from "motion/react";
 import { Reveal, WordReveal } from "@/components/animations/Reveal";
 import { TILLU_CONTACT } from "@/lib/content";
 
+const HERO_SPARKS = [
+  { left: "10%", top: "30%", size: 3.5, delay: "0s", dur: "6s", gold: false },
+  { left: "22%", top: "68%", size: 4, delay: "1.2s", dur: "7.2s", gold: true },
+  { left: "36%", top: "24%", size: 3, delay: "2.1s", dur: "6.4s", gold: false },
+  { left: "64%", top: "26%", size: 3.5, delay: "0.8s", dur: "6.8s", gold: true },
+  { left: "78%", top: "62%", size: 3, delay: "1.7s", dur: "7.5s", gold: false },
+  { left: "89%", top: "34%", size: 4, delay: "2.6s", dur: "6.2s", gold: false },
+];
+
 export function FeaturesHeroAndMore({ part }: { part: "hero" | "cta" }) {
   if (part === "hero") {
     return (
       <section className="relative bg-[#04091b] pb-6">
-        <div className="relative overflow-hidden rounded-br-[56px] border-b border-[#7772FF]/30 bg-gradient-to-br from-[#2A0557] via-[#17093e] to-[#06122c] pt-36 pb-20 text-center shadow-[0_28px_72px_-22px_rgba(40,123,255,0.5)] sm:rounded-br-[88px] sm:pt-40 sm:pb-24">
-          {/* Drifting futuristic blueprint grid inside hero */}
+        <div className="relative overflow-hidden rounded-br-[56px] border-b-2 border-[#48D8FF]/55 bg-gradient-to-br from-[#2A0557] via-[#1b0b4d] to-[#0a193f] pt-36 pb-24 text-center shadow-[0_24px_64px_-20px_rgba(72,216,255,0.42)] sm:rounded-br-[88px] sm:pt-40 sm:pb-28">
+          {/* Drifting futuristic blueprint grid */}
           <div
             aria-hidden="true"
-            className="bg-energy-grid-animated pointer-events-none absolute inset-0 opacity-32 [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_80%)]"
+            className="bg-energy-grid-animated pointer-events-none absolute inset-0 opacity-32 [mask-image:radial-gradient(ellipse_78%_75%_at_50%_48%,black_25%,transparent_86%)]"
           />
-          {/* Official subtle hexagon background texture with smooth gentle drift */}
+          {/* Restored signature royal-purple Tillu geometric hexagon backdrop */}
           <motion.img
             src="/official/host-bg.png"
             alt=""
             aria-hidden="true"
             animate={{ scale: [1, 1.06, 1], x: [0, -10, 0] }}
             transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40 mix-blend-lighten"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-48 mix-blend-lighten"
           />
+          {/* Rich soft royal-violet & electric-blue ambient glow */}
           <motion.div
             aria-hidden="true"
-            animate={{ opacity: [0.3, 0.55, 0.3], scale: [0.95, 1.08, 0.95] }}
+            animate={{ opacity: [0.32, 0.56, 0.32], scale: [0.95, 1.08, 0.95] }}
             transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-            className="pointer-events-none absolute top-1/2 left-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7c3aed]/35 blur-3xl"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7c3aed]/38 blur-[110px]"
           />
+          {/* Sleek top hairline accent */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#48D8FF]/55 to-transparent"
+          />
+          {/* Minimal floating ambient light sparks */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            {HERO_SPARKS.map((sp, i) => (
+              <span
+                key={i}
+                className={
+                  sp.gold
+                    ? "absolute rounded-full bg-[#FFC400] shadow-[0_0_14px_rgba(255,196,0,0.85)]"
+                    : "absolute rounded-full bg-[#48D8FF] shadow-[0_0_14px_rgba(72,216,255,0.9)]"
+                }
+                style={{
+                  left: sp.left,
+                  top: sp.top,
+                  width: sp.size,
+                  height: sp.size,
+                  animation: `particleRise ${sp.dur} ease-in-out ${sp.delay} infinite`,
+                }}
+              />
+            ))}
+          </div>
 
           <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-8">
             <h1 className="text-[clamp(2.6rem,5.8vw,4.5rem)] leading-[1.12] font-extrabold tracking-[-0.025em] text-[#FFC400]">

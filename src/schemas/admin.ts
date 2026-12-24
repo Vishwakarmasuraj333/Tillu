@@ -111,3 +111,21 @@ export const adminUserUpdateSchema = z.object({
   active: z.boolean().optional(),
   organizationId: z.string().trim().nullable().optional(),
 });
+
+export const adminLoginSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address.").max(180),
+  password: z.string().min(1, "Password is required.").max(256),
+  rememberMe: z.boolean().optional(),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address.").max(180),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(20, "Invalid reset token.").max(256),
+  password: z
+    .string()
+    .min(10, "Password must be at least 10 characters.")
+    .max(128, "Password must be 128 characters or fewer."),
+});

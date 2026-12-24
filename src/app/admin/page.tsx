@@ -8,7 +8,9 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function AdminPage() {
-  const tokenConfigured = Boolean(process.env.ADMIN_API_TOKEN);
-  return <AdminShell tokenConfigured={tokenConfigured} />;
+export default async function AdminPage() {
+  const authConfigured = Boolean(
+    process.env.ADMIN_API_TOKEN || process.env.ADMIN_SESSION_SECRET
+  );
+  return <AdminShell tokenConfigured={authConfigured} />;
 }

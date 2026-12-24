@@ -2,11 +2,18 @@
 
 import { useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import {
+  IS_BOT_CHALLENGE_ENABLED,
+  RecaptchaWidget,
+} from "@/components/forms/RecaptchaWidget";
 
 export function FooterContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [challengeReset, setChallengeReset] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     kind: "idle" | "ok" | "err";
@@ -15,6 +22,14 @@ export function FooterContactForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (IS_BOT_CHALLENGE_ENABLED && !recaptchaToken && !turnstileToken) {
+      setFeedback({
+        kind: "err",
+        text: "Please complete the security verification checkbox before submitting.",
+      });
+      return;
+    }
+
     setSubmitting(true);
     setFeedback({ kind: "idle" });
 
@@ -29,6 +44,8 @@ export function FooterContactForm() {
           message,
           source: "home_footer",
           companyWebsite: "",
+          recaptchaToken: recaptchaToken || undefined,
+          turnstileToken: turnstileToken || undefined,
         }),
       });
       const json = (await res.json()) as { ok?: boolean; id?: string; message?: string };
@@ -37,15 +54,21 @@ export function FooterContactForm() {
           kind: "err",
           text: json.message || "Please check name, valid email and message (12+ chars).",
         });
+        setChallengeReset((n) => n + 1);
+        setRecaptchaToken("");
+        setTurnstileToken("");
         return;
       }
       setFeedback({
         kind: "ok",
-        text: `Saved (Ref: ${json.id}). External email forwarding requires RESEND_API_KEY.`,
+        text: `Thank you — enquiry received (Ref: ${json.id}).`,
       });
       setName("");
       setEmail("");
       setMessage("");
+      setRecaptchaToken("");
+      setTurnstileToken("");
+      setChallengeReset((n) => n + 1);
     } catch {
       setFeedback({ kind: "err", text: "Network error. Please retry." });
     } finally {
@@ -97,6 +120,16 @@ export function FooterContactForm() {
           className="w-full resize-none rounded-md border border-white/20 bg-white px-4 py-2.5 text-sm text-[#190134] placeholder:text-slate-500 focus:border-[#FFC400] focus:outline-none"
         />
       </div>
+
+      <RecaptchaWidget
+        theme="dark"
+        size="compact"
+        resetSignal={challengeReset}
+        onToken={(provider, tok) => {
+          if (provider === "recaptcha") setRecaptchaToken(tok);
+          else setTurnstileToken(tok);
+        }}
+      />
 
       {feedback.kind === "ok" && (
         <p className="flex items-start gap-2 text-[11px] text-[#FFC400]" role="status">

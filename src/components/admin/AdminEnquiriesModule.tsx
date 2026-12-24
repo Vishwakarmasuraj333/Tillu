@@ -151,14 +151,14 @@ export function EnquiriesModule({
   };
 
   const surface = dark
-    ? "border-slate-800 bg-[#0B1730] text-slate-100"
+    ? "border-white/[0.08] bg-[#0B1730]/90 text-slate-100 shadow-[0_12px_40px_-20px_rgba(0,0,0,0.65)]"
     : "border-slate-200 bg-white text-slate-900 shadow-sm";
-  const divider = dark ? "divide-slate-800" : "divide-slate-100";
+  const divider = dark ? "divide-white/[0.06]" : "divide-slate-200";
   const controlCls = cn(
     "rounded-xl border px-3 py-2 text-xs focus:border-[#287BFF] focus:outline-none",
     dark
-      ? "border-slate-700 bg-[#071426] text-white"
-      : "border-slate-200 bg-white text-slate-800"
+      ? "border-white/15 bg-[#050C1B] text-white placeholder:text-slate-400"
+      : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-500"
   );
 
   return (
@@ -183,7 +183,7 @@ export function EnquiriesModule({
                   ? "bg-[#287BFF] text-white shadow-sm"
                   : dark
                     ? "border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"
-                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
               )}
             >
               {item.label}
@@ -237,7 +237,7 @@ export function EnquiriesModule({
             {/* Mobile Cards */}
             <div className={cn("divide-y md:hidden", divider)}>
               {demos.length === 0 ? (
-                <p className="p-8 text-center text-xs text-slate-500">
+                <p className={cn("p-8 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
                   No matching demo requests found.
                 </p>
               ) : (
@@ -252,10 +252,10 @@ export function EnquiriesModule({
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold">{d.fullName}</p>
-                          <p className="truncate text-xs text-slate-500">{d.businessEmail}</p>
+                          <p className={cn("truncate text-xs", dark ? "text-slate-400" : "text-slate-600")}>{d.businessEmail}</p>
                           <p className="mt-1 text-xs font-medium">{d.company}</p>
                         </div>
-                        <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                        <span className={cn("shrink-0 font-mono text-[11px]", dark ? "text-slate-400" : "text-slate-600")}>
                           {new Date(d.createdAt).toLocaleDateString("en-GB")}
                         </span>
                       </div>
@@ -315,7 +315,7 @@ export function EnquiriesModule({
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[760px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className={cn("border-b text-xs uppercase tracking-wider", dark ? "border-slate-800 text-slate-400" : "border-slate-100 text-slate-500")}>
+                  <tr className={cn("border-b text-xs uppercase tracking-wider", dark ? "border-white/[0.08] bg-white/[0.02] text-slate-300" : "border-slate-200 bg-slate-50 text-slate-700")}>
                     <th className="px-5 py-3">Contact</th>
                     <th className="px-5 py-3">Company</th>
                     <th className="px-5 py-3">Format / Scale</th>
@@ -327,7 +327,7 @@ export function EnquiriesModule({
                 <tbody className={cn("divide-y", divider)}>
                   {demos.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-5 py-10 text-center text-xs text-slate-500">
+                      <td colSpan={6} className={cn("px-5 py-10 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
                         No matching demo requests found.
                       </td>
                     </tr>
@@ -346,7 +346,7 @@ export function EnquiriesModule({
                                 </span>
                               )}
                             </p>
-                            <p className="text-xs text-slate-500">{d.businessEmail}</p>
+                            <p className={cn("text-xs", dark ? "text-slate-400" : "text-slate-600")}>{d.businessEmail}</p>
                           </td>
                           <td className="px-5 py-3.5 text-xs">
                             <p>{d.company}</p>
@@ -376,7 +376,7 @@ export function EnquiriesModule({
                               ))}
                             </select>
                           </td>
-                          <td className="px-5 py-3.5 font-mono text-xs text-slate-500">
+                          <td className={cn("px-5 py-3.5 font-mono text-xs", dark ? "text-slate-300" : "text-slate-700")}>
                             {new Date(d.createdAt).toLocaleDateString("en-GB")}
                           </td>
                           <td className="px-5 py-3.5">
@@ -412,7 +412,7 @@ export function EnquiriesModule({
             {/* Mobile Cards */}
             <div className={cn("divide-y md:hidden", divider)}>
               {contacts.length === 0 ? (
-                <p className="p-8 text-center text-xs text-slate-500">
+                <p className={cn("p-8 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
                   No matching contact enquiries found.
                 </p>
               ) : (
@@ -427,15 +427,15 @@ export function EnquiriesModule({
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold">{c.name}</p>
-                          <p className="truncate text-xs text-slate-500">{c.email}</p>
+                          <p className={cn("truncate text-xs", dark ? "text-slate-400" : "text-slate-600")}>{c.email}</p>
                         </div>
-                        <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                        <span className={cn("shrink-0 font-mono text-[11px]", dark ? "text-slate-400" : "text-slate-600")}>
                           {new Date(c.createdAt).toLocaleDateString("en-GB")}
                         </span>
                       </div>
                       <div className="text-xs">
                         <p className="font-semibold">{c.subject}</p>
-                        <p className="mt-0.5 line-clamp-2 text-slate-500">{c.message}</p>
+                        <p className={cn("mt-0.5 line-clamp-2", dark ? "text-slate-400" : "text-slate-600")}>{c.message}</p>
                       </div>
                       <div className="flex flex-wrap gap-1.5 text-[10px]">
                         <span className={cn("rounded px-1.5 py-0.5 font-semibold", emailBadgeClass(c.emailStatus, dark))}>
@@ -490,7 +490,7 @@ export function EnquiriesModule({
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[740px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className={cn("border-b text-xs uppercase tracking-wider", dark ? "border-slate-800 text-slate-400" : "border-slate-100 text-slate-500")}>
+                  <tr className={cn("border-b text-xs uppercase tracking-wider", dark ? "border-white/[0.08] bg-white/[0.02] text-slate-300" : "border-slate-200 bg-slate-50 text-slate-700")}>
                     <th className="px-5 py-3">Sender</th>
                     <th className="px-5 py-3">Subject &amp; Message</th>
                     <th className="px-5 py-3">Status</th>
@@ -501,7 +501,7 @@ export function EnquiriesModule({
                 <tbody className={cn("divide-y", divider)}>
                   {contacts.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-5 py-10 text-center text-xs text-slate-500">
+                      <td colSpan={5} className={cn("px-5 py-10 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
                         No matching contact enquiries found.
                       </td>
                     </tr>
@@ -520,11 +520,11 @@ export function EnquiriesModule({
                                 </span>
                               )}
                             </p>
-                            <p className="text-xs text-slate-500">{c.email}</p>
+                            <p className={cn("text-xs", dark ? "text-slate-400" : "text-slate-600")}>{c.email}</p>
                           </td>
                           <td className="max-w-xs px-5 py-3.5">
                             <p className="truncate text-xs font-semibold">{c.subject}</p>
-                            <p className="truncate text-xs text-slate-500">{c.message}</p>
+                            <p className={cn("truncate text-xs", dark ? "text-slate-400" : "text-slate-600")}>{c.message}</p>
                             <span className={cn("mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold", emailBadgeClass(c.emailStatus, dark))}>
                               Email: {c.emailStatus.replace("_", " ")}
                             </span>
@@ -548,7 +548,7 @@ export function EnquiriesModule({
                               ))}
                             </select>
                           </td>
-                          <td className="px-5 py-3.5 font-mono text-xs text-slate-500">
+                          <td className={cn("px-5 py-3.5 font-mono text-xs", dark ? "text-slate-300" : "text-slate-700")}>
                             {new Date(c.createdAt).toLocaleDateString("en-GB")}
                           </td>
                           <td className="px-5 py-3.5">
@@ -584,7 +584,7 @@ export function EnquiriesModule({
             {/* Mobile Cards */}
             <div className={cn("divide-y md:hidden", divider)}>
               {newsletter.length === 0 ? (
-                <p className="p-8 text-center text-xs text-slate-500">
+                <p className={cn("p-8 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
                   No newsletter subscribers yet.
                 </p>
               ) : (
@@ -606,7 +606,7 @@ export function EnquiriesModule({
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[520px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className={cn("border-b text-xs uppercase tracking-wider", dark ? "border-slate-800 text-slate-400" : "border-slate-100 text-slate-500")}>
+                  <tr className={cn("border-b text-xs uppercase tracking-wider", dark ? "border-white/[0.08] bg-white/[0.02] text-slate-300" : "border-slate-200 bg-slate-50 text-slate-700")}>
                     <th className="px-5 py-3">Ref</th>
                     <th className="px-5 py-3">Email</th>
                     <th className="px-5 py-3">Source</th>
@@ -616,7 +616,7 @@ export function EnquiriesModule({
                 <tbody className={cn("divide-y", divider)}>
                   {newsletter.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-5 py-10 text-center text-xs text-slate-500">
+                      <td colSpan={4} className={cn("px-5 py-10 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
                         No newsletter subscribers yet.
                       </td>
                     </tr>
@@ -625,8 +625,8 @@ export function EnquiriesModule({
                       <tr key={n.id}>
                         <td className="px-5 py-3 font-mono text-xs text-[#287BFF]">{n.id}</td>
                         <td className="px-5 py-3 font-medium">{n.email}</td>
-                        <td className="px-5 py-3 text-xs text-slate-500">{n.source}</td>
-                        <td className="px-5 py-3 font-mono text-xs text-slate-500">
+                        <td className={cn("px-5 py-3 text-xs", dark ? "text-slate-300" : "text-slate-700")}>{n.source}</td>
+                        <td className={cn("px-5 py-3 font-mono text-xs", dark ? "text-slate-300" : "text-slate-700")}>
                           {new Date(n.createdAt).toLocaleDateString("en-GB")}
                         </td>
                       </tr>
@@ -649,7 +649,7 @@ export function EnquiriesModule({
             <button
               type="button"
               onClick={() => setActiveNoteTarget(null)}
-              className="shrink-0 text-xs text-slate-500 hover:text-[#287BFF]"
+              className={cn("shrink-0 text-xs hover:text-[#2563EB]", dark ? "text-slate-400" : "text-slate-600")}
             >
               Close
             </button>
@@ -672,11 +672,11 @@ export function EnquiriesModule({
                 >
                   <p className="font-semibold">
                     {n.authorName}{" "}
-                    <span className="font-mono font-normal text-slate-500">
+                    <span className={cn("font-mono font-normal", dark ? "text-slate-400" : "text-slate-600")}>
                       · {new Date(n.createdAt).toLocaleString("en-GB")}
                     </span>
                   </p>
-                  <p className="mt-1 text-slate-500">{n.body}</p>
+                  <p className={cn("mt-1", dark ? "text-slate-300" : "text-slate-700")}>{n.body}</p>
                 </div>
               ))}
           </div>

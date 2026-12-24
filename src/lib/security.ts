@@ -7,6 +7,7 @@ const MAX_RATE_LIMIT_KEYS = 5000;
 export const ADMIN_COOKIE_NAME = "tillu_admin_session";
 export const WORKSPACE_COOKIE_NAME = "tillu_workspace_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 8; // 8 hours
+const REMEMBER_ME_MAX_AGE_SECONDS = 60 * 60 * 24 * 14; // 14 days
 
 function pruneRateLimitBucket(now: number): void {
   if (bucket.size < MAX_RATE_LIMIT_KEYS) return;
@@ -64,6 +65,54 @@ export function shouldUseSecureCookie(request: Request): boolean {
   }
 }
 
+export async function verifyRecaptchaToken(
+  token: string | undefined,
+  remoteIp: string | null
+): Promise<boolean> {
+  const secret = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secret) return true;
+  if (!token) return false;
+
+  try {
+    const formData = new URLSearchParams();
+    formData.append("secret", secret);
+    formData.append("response", token);
+    if (remoteIp) formData.append("remoteip", remoteIp);
+
+    const res = await fetch(
+      "https://www.google.com/recaptcha/api/siteverify",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString(),
+        signal: AbortSignal.timeout(8000),
+      }
+    );
+    if (!res.ok) return false;
+    const data = (await res.json()) as { success?: boolean; score?: number };
+    if (!data.success) return false;
+    // For reCAPTCHA v3 tokens (score present), require reasonable human score
+    if (typeof data.score === "number" && data.score < 0.4) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function verifyHumanChallenge(params: {
+  recaptchaToken?: string;
+  turnstileToken?: string;
+  remoteIp: string | null;
+}): Promise<boolean> {
+  if (process.env.RECAPTCHA_SECRET_KEY) {
+    return verifyRecaptchaToken(params.recaptchaToken, params.remoteIp);
+  }
+  if (process.env.TURNSTILE_SECRET_KEY) {
+    return verifyTurnstileToken(params.turnstileToken, params.remoteIp);
+  }
+  return true;
+}
+
 export async function verifyTurnstileToken(
   token: string | undefined,
   remoteIp: string | null
@@ -111,29 +160,34 @@ function getSigningSecret(scope: "admin" | "workspace"): string | null {
     .digest("hex");
 }
 
-function signPayload(payloadObj: Record<string, unknown>, scope: "admin" | "workspace"): {
+function signPayload(
+  payloadObj: Record<string, unknown>,
+  scope: "admin" | "workspace",
+  maxAgeSeconds = SESSION_MAX_AGE_SECONDS
+): {
   value: string;
   maxAge: number;
 } | null {
   const secret = getSigningSecret(scope);
   if (!secret) return null;
 
-  const exp = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS;
+  const iat = Math.floor(Date.now() / 1000);
+  const exp = iat + maxAgeSeconds;
   const nonce = crypto.randomBytes(10).toString("hex");
   const payload = Buffer.from(
-    JSON.stringify({ ...payloadObj, scope, exp, nonce })
+    JSON.stringify({ ...payloadObj, scope, iat, exp, nonce })
   ).toString("base64url");
   const sig = crypto
     .createHmac("sha256", secret)
     .update(payload)
     .digest("base64url");
-  return { value: `${payload}.${sig}`, maxAge: SESSION_MAX_AGE_SECONDS };
+  return { value: `${payload}.${sig}`, maxAge: maxAgeSeconds };
 }
 
 function verifyPayload<T>(
   cookieValue: string | undefined,
   scope: "admin" | "workspace"
-): (T & { exp: number; scope: string }) | null {
+): (T & { exp: number; iat?: number; scope: string }) | null {
   if (!cookieValue) return null;
   const secret = getSigningSecret(scope);
   if (!secret) return null;
@@ -168,7 +222,8 @@ function verifyPayload<T>(
 }
 
 export function createAdminSessionCookie(
-  user?: AdminSessionUser
+  user?: AdminSessionUser,
+  rememberMe = false
 ): { value: string; maxAge: number } | null {
   const claims: AdminSessionUser = user ?? {
     userId: "root_operator",
@@ -177,21 +232,34 @@ export function createAdminSessionCookie(
     role: "super_admin",
     organizationId: null,
   };
-  return signPayload({ ...claims }, "admin");
+  return signPayload(
+    { ...claims },
+    "admin",
+    rememberMe ? REMEMBER_ME_MAX_AGE_SECONDS : SESSION_MAX_AGE_SECONDS
+  );
+}
+
+export function verifyAdminSessionWithMeta(
+  cookieValue: string | undefined
+): { user: AdminSessionUser; iat?: number } | null {
+  const parsed = verifyPayload<Partial<AdminSessionUser>>(cookieValue, "admin");
+  if (!parsed || !parsed.userId || !parsed.email || !parsed.role) return null;
+  return {
+    user: {
+      userId: parsed.userId,
+      email: parsed.email,
+      name: parsed.name || parsed.email,
+      role: parsed.role,
+      organizationId: parsed.organizationId ?? null,
+    },
+    iat: typeof parsed.iat === "number" ? parsed.iat : undefined,
+  };
 }
 
 export function verifyAdminSessionPayload(
   cookieValue: string | undefined
 ): AdminSessionUser | null {
-  const parsed = verifyPayload<Partial<AdminSessionUser>>(cookieValue, "admin");
-  if (!parsed || !parsed.userId || !parsed.email || !parsed.role) return null;
-  return {
-    userId: parsed.userId,
-    email: parsed.email,
-    name: parsed.name || parsed.email,
-    role: parsed.role,
-    organizationId: parsed.organizationId ?? null,
-  };
+  return verifyAdminSessionWithMeta(cookieValue)?.user ?? null;
 }
 
 export function verifyAdminSessionCookie(cookieValue: string | undefined): boolean {
@@ -204,9 +272,9 @@ export function createWorkspaceSessionCookie(
   return signPayload({ ...user }, "workspace");
 }
 
-export function verifyWorkspaceSessionPayload(
+export function verifyWorkspaceSessionWithMeta(
   cookieValue: string | undefined
-): WorkspaceSessionUser | null {
+): { user: WorkspaceSessionUser; iat?: number } | null {
   const parsed = verifyPayload<Partial<WorkspaceSessionUser>>(
     cookieValue,
     "workspace"
@@ -221,12 +289,21 @@ export function verifyWorkspaceSessionPayload(
     return null;
   }
   return {
-    userId: parsed.userId,
-    email: parsed.email,
-    name: parsed.name || parsed.email,
-    organizationId: parsed.organizationId,
-    role: parsed.role,
+    user: {
+      userId: parsed.userId,
+      email: parsed.email,
+      name: parsed.name || parsed.email,
+      organizationId: parsed.organizationId,
+      role: parsed.role,
+    },
+    iat: typeof parsed.iat === "number" ? parsed.iat : undefined,
   };
+}
+
+export function verifyWorkspaceSessionPayload(
+  cookieValue: string | undefined
+): WorkspaceSessionUser | null {
+  return verifyWorkspaceSessionWithMeta(cookieValue)?.user ?? null;
 }
 
 export function parseCookieHeader(

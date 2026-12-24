@@ -152,3 +152,46 @@ export async function dispatchDemoNotification(payload: {
 
   return { emailStatus, crmStatus };
 }
+
+export async function dispatchPasswordResetEmail(params: {
+  to: string;
+  name: string;
+  resetUrl: string;
+}): Promise<"sent" | "not_configured" | "failed"> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return "not_configured";
+
+  const from =
+    process.env.NOTIFICATION_FROM_EMAIL || "Tillu Platform <no-reply@tillu.co.uk>";
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [params.to],
+        subject: "[Tillu Admin] Password Reset Request",
+        html: `
+          <h2>Tillu Admin Password Reset</h2>
+          <p>Hello ${escapeHtml(params.name)},</p>
+          <p>A password reset was requested for your Tillu Admin account. This single-use link expires in <strong>30 minutes</strong>.</p>
+          <p><a href="${escapeHtml(params.resetUrl)}">Reset Your Password</a></p>
+          <p>If you did not request this reset, you can safely ignore this email — your password will remain unchanged.</p>
+        `,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) {
+      console.error("[Tillu Email] Password reset Resend API returned HTTP", res.status);
+      return "failed";
+    }
+    return "sent";
+  } catch {
+    console.error("[Tillu Email] Password reset request failed or timed out");
+    return "failed";
+  }
+}

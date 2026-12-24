@@ -81,8 +81,13 @@ async function ensureStore(): Promise<DataStore> {
 async function writeStore(store: DataStore): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
   const tmpPath = `${STORE_PATH}.${crypto.randomUUID()}.tmp`;
-  await fs.writeFile(tmpPath, JSON.stringify(store, null, 2), "utf-8");
-  await fs.rename(tmpPath, STORE_PATH);
+  try {
+    await fs.writeFile(tmpPath, JSON.stringify(store, null, 2), "utf-8");
+    await fs.rename(tmpPath, STORE_PATH);
+  } catch (err) {
+    await fs.unlink(tmpPath).catch(() => {});
+    throw err;
+  }
 }
 
 // Simple serialized write queue to prevent concurrent clobbering

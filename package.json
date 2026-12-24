@@ -18,6 +18,7 @@
     "@hookform/resolvers": "^5.0.1",
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.0.0",
+    "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "gsap": "^3.12.7",
     "lucide-react": "^0.500.0",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
     "@tailwindcss/postcss": "^4.1.0",
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

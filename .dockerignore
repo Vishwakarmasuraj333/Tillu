@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+data/
+docs/
+scripts/*.mjs
+!scripts/provision-super-admin.mjs
+!scripts/migrate-json-to-prisma.mjs
+npm-debug.log*
+*.log
+.DS_Store
+coverage

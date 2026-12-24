@@ -5,8 +5,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, ArrowUpRight, CheckCircle2, Loader2 } from "lucide-react";
 import { demoRequestSchema, type DemoRequestInput } from "@/schemas/forms";
+import {
+  IS_BOT_CHALLENGE_ENABLED,
+  RecaptchaWidget,
+} from "@/components/forms/RecaptchaWidget";
 
 export function DemoRequestForm() {
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [challengeReset, setChallengeReset] = useState(0);
   const [serverState, setServerState] = useState<{
     kind: "idle" | "success" | "error";
     message?: string;
@@ -36,12 +43,23 @@ export function DemoRequestForm() {
   });
 
   const onSubmit = async (values: DemoRequestInput) => {
+    if (IS_BOT_CHALLENGE_ENABLED && !recaptchaToken && !turnstileToken) {
+      setServerState({
+        kind: "error",
+        message: "Please complete the security verification checkbox before submitting.",
+      });
+      return;
+    }
     setServerState({ kind: "idle" });
     try {
       const res = await fetch("/api/demo-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          ...values,
+          recaptchaToken: recaptchaToken || undefined,
+          turnstileToken: turnstileToken || undefined,
+        }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -54,6 +72,9 @@ export function DemoRequestForm() {
           message:
             data.message || "Unable to submit request. Please check your entries.",
         });
+        setRecaptchaToken("");
+        setTurnstileToken("");
+        setChallengeReset((n) => n + 1);
         return;
       }
       setServerState({
@@ -61,6 +82,9 @@ export function DemoRequestForm() {
         message: data.message,
         referenceId: data.id,
       });
+      setRecaptchaToken("");
+      setTurnstileToken("");
+      setChallengeReset((n) => n + 1);
       reset();
     } catch {
       setServerState({
@@ -289,6 +313,15 @@ export function DemoRequestForm() {
           </div>
         </div>
       )}
+
+      <RecaptchaWidget
+        theme="dark"
+        resetSignal={challengeReset}
+        onToken={(provider, tok) => {
+          if (provider === "recaptcha") setRecaptchaToken(tok);
+          else setTurnstileToken(tok);
+        }}
+      />
 
       <button
         type="submit"

@@ -1,0 +1,75 @@
+# Local multi-service stack for Tillu SaaS (PostgreSQL + Redis + Next.js App)
+# Usage:
+#   Copy .env.example to .env and set strong local credentials.
+#   docker compose up --build
+# Note: PostgreSQL & Redis are intentionally bound ONLY to the internal bridge network.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tillu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-tillu_saas}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tillu} -d ${POSTGRES_DB:-tillu_saas}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tillu_internal
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tillu_internal
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tillu}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-tillu_saas}?schema=public
+      # Note: src/lib/cache.ts uses Upstash HTTP REST (UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN).
+      # REDIS_URL is provided for future TCP RESP clients / BullMQ workers.
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health/ready || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - tillu_internal
+
+volumes:
+  pg_data:
+  redis_data:
+
+networks:
+  tillu_internal:
+    driver: bridge

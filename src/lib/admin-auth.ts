@@ -5,7 +5,7 @@ import {
   ADMIN_COOKIE_NAME,
   parseCookieHeader,
   timingSafeTokenEqual,
-  verifyAdminSessionPayload,
+  verifyAdminSessionWithMeta,
   verifySameOriginCsrf,
 } from "@/lib/security";
 import type { AdminSessionUser, Permission } from "@/types/admin";
@@ -19,14 +19,15 @@ export async function authenticateAdminRequest(
   requiredPermission: Permission
 ): Promise<AuthResult> {
   const configuredToken = process.env.ADMIN_API_TOKEN;
-  if (!configuredToken) {
+  const sessionSecret = process.env.ADMIN_SESSION_SECRET;
+  if (!configuredToken && !sessionSecret) {
     return {
       ok: false,
       response: NextResponse.json(
         {
           ok: false,
           message:
-            "ADMIN_API_TOKEN is not configured on this server. Admin endpoints are disabled.",
+            "Admin authentication secret (ADMIN_SESSION_SECRET or ADMIN_API_TOKEN) is not configured.",
         },
         { status: 503 }
       ),
@@ -43,7 +44,7 @@ export async function authenticateAdminRequest(
     };
   }
 
-  // 1. Check Bearer token (maps to root Super Admin)
+  // 1. Optional emergency Bearer token (maps to root Super Admin when ADMIN_API_TOKEN is set)
   const authHeader = request.headers.get("authorization");
   const bearerToken = authHeader?.startsWith("Bearer ")
     ? authHeader.slice(7).trim()
@@ -51,7 +52,11 @@ export async function authenticateAdminRequest(
 
   let user: AdminSessionUser | null = null;
 
-  if (bearerToken && timingSafeTokenEqual(bearerToken, configuredToken)) {
+  if (
+    configuredToken &&
+    bearerToken &&
+    timingSafeTokenEqual(bearerToken, configuredToken)
+  ) {
     user = {
       userId: "root_operator",
       email: "operator@tillu.co.uk",
@@ -60,15 +65,14 @@ export async function authenticateAdminRequest(
       organizationId: null,
     };
   } else {
-    // 2. Check signed HTTP-only session cookie
+    // 2. Signed HTTP-only session cookie with live revocation & passwordChangedAt check
     const cookieValue = parseCookieHeader(
       request.headers.get("cookie"),
       ADMIN_COOKIE_NAME
     );
-    const decoded = verifyAdminSessionPayload(cookieValue);
-    if (decoded) {
-      // Live revocation & role-freshness check
-      user = await refreshSessionUser(decoded);
+    const verified = verifyAdminSessionWithMeta(cookieValue);
+    if (verified) {
+      user = await refreshSessionUser(verified.user, verified.iat);
     }
   }
 

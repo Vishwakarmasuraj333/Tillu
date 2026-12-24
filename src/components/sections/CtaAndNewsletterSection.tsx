@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Reveal, WordReveal } from "@/components/animations/Reveal";
-import { AnimatedBackground } from "@/components/three/AnimatedBackground";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
+import { FlowingWaterWaves } from "@/components/three/FlowingWaterWaves";
 
 export function CtaAndNewsletterSection({
   theme = "dark",
@@ -15,36 +15,29 @@ export function CtaAndNewsletterSection({
 
   return (
     <>
-      {/* Host Game-Changing Events purple diagonal banner with animated hexagon texture */}
+      {/* Host Game-Changing Events banner with flowing animated water-wave background */}
       <section
         className={
           isLight
-            ? "relative bg-white py-10 sm:py-14"
-            : "relative overflow-hidden bg-[#050819] py-16 sm:py-24"
+            ? "relative overflow-hidden bg-white py-10 sm:py-14"
+            : "relative overflow-hidden bg-gradient-to-b from-[#04091b] via-[#07142e] to-[#070b22] py-16 sm:py-24"
         }
       >
-        {!isLight && <AnimatedBackground variant="halo" />}
+        {!isLight && <FlowingWaterWaves subtle />}
+
         <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8">
           <Reveal
             direction="left"
             distance={34}
-            className="relative overflow-hidden rounded-tl-[52px] rounded-br-[52px] rounded-tr-xl rounded-bl-xl border border-[#7772FF]/35 bg-gradient-to-br from-[#2A0557] via-[#1c0b4a] to-[#0d193d] px-6 py-14 text-center shadow-[0_28px_74px_-22px_rgba(119,114,255,0.5)] sm:rounded-tl-[72px] sm:rounded-br-[72px] sm:px-14 sm:py-18"
+            className="relative overflow-hidden rounded-tl-[52px] rounded-br-[52px] rounded-tr-xl rounded-bl-xl border border-[#48D8FF]/30 bg-gradient-to-br from-[#0b1f4d] via-[#1c0f52] to-[#071426] px-6 py-14 text-center shadow-[0_28px_74px_-22px_rgba(40,123,255,0.52)] sm:rounded-tl-[72px] sm:rounded-br-[72px] sm:px-14 sm:py-20"
           >
-            {/* Subtle animated hexagon pattern */}
-            <motion.img
-              src="/official/host-bg.png"
-              alt=""
+            {/* Multi-layer flowing water waves clipped cleanly inside the banner */}
+            <FlowingWaterWaves />
+
+            {/* Subtle top glass sheen */}
+            <div
               aria-hidden="true"
-              animate={{ scale: [1, 1.08, 1], x: [0, -12, 0] }}
-              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 mix-blend-lighten"
-            />
-            {/* Soft drifting purple/cyan energy glow inside card */}
-            <motion.div
-              aria-hidden="true"
-              animate={{ x: [-48, 48, -48], opacity: [0.35, 0.65, 0.35] }}
-              transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-              className="pointer-events-none absolute top-1/2 left-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7c3aed]/40 blur-3xl"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#48D8FF]/70 to-transparent"
             />
 
             <div className="relative z-10 mx-auto max-w-xl">
@@ -52,10 +45,10 @@ export function CtaAndNewsletterSection({
                 as="h2"
                 from="top"
                 text="Host Game-Changing Events"
-                className="text-[clamp(1.85rem,3.8vw,2.9rem)] leading-[1.15] font-bold tracking-[-0.02em] text-white"
+                className="text-[clamp(1.85rem,3.8vw,2.9rem)] leading-[1.15] font-bold tracking-[-0.02em] text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.45)]"
               />
               <Reveal direction="up" delay={0.14}>
-                <p className="mt-3 text-sm font-medium text-white/85 sm:text-base">
+                <p className="mt-3 text-sm font-medium text-white/90 sm:text-base">
                   Explore Tillu and plan your next event with us.
                 </p>
               </Reveal>
@@ -86,12 +79,12 @@ export function CtaAndNewsletterSection({
       >
         <motion.div
           aria-hidden="true"
-          animate={{ x: [0, 36, 0], opacity: [0.22, 0.45, 0.22] }}
+          animate={{ x: [0, 32, 0], opacity: [0.18, 0.36, 0.18] }}
           transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
           className={
             isLight
-              ? "pointer-events-none absolute top-0 left-1/4 h-48 w-48 rounded-full bg-[#ddd6fe]/60 blur-3xl"
-              : "pointer-events-none absolute top-0 left-1/4 h-56 w-56 rounded-full bg-[#7772FF]/25 blur-[100px]"
+              ? "pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-r from-transparent via-[#ddd6fe]/50 to-transparent blur-2xl"
+              : "pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-r from-transparent via-[#7772FF]/22 to-transparent blur-3xl"
           }
         />
         <div className="relative z-10 mx-auto max-w-4xl px-5 text-center sm:px-8">

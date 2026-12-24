@@ -153,6 +153,10 @@ export async function PATCH(request: Request) {
     if (member.organizationId !== auth.user.organizationId) {
       return { error: "forbidden" as const };
     }
+    // Prevent lower-privilege workspace admins from deactivating an organization owner
+    if (member.role === "super_admin" && auth.user.role !== "owner") {
+      return { error: "forbidden" as const };
+    }
     member.active = parsed.data.active;
     member.updatedAt = new Date().toISOString();
     return {

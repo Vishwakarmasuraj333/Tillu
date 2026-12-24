@@ -121,17 +121,24 @@ export async function PATCH(request: Request) {
   const auth = await authenticateAdminRequest(request, "users:write");
   if (!auth.ok) return auth.response;
 
-  let body: { id?: string; [key: string]: unknown };
+  let rawBody: unknown;
   try {
-    body = (await request.json()) as { id?: string; [key: string]: unknown };
+    rawBody = await request.json();
   } catch {
     return NextResponse.json(
       { ok: false, message: "Invalid JSON payload." },
       { status: 400 }
     );
   }
+  if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+    return NextResponse.json(
+      { ok: false, message: "Invalid JSON object payload." },
+      { status: 400 }
+    );
+  }
+  const body = rawBody as { id?: unknown; [key: string]: unknown };
 
-  if (!body.id) {
+  if (typeof body.id !== "string" || body.id.trim().length === 0) {
     return NextResponse.json(
       { ok: false, message: "User ID is required." },
       { status: 400 }

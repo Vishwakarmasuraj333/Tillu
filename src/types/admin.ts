@@ -95,8 +95,18 @@ export interface StoredAdminUser {
   active: boolean;
   organizationId: string | null;
   lastLoginAt: string | null;
+  passwordChangedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PasswordResetTokenRecord {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: string;
+  usedAt: string | null;
+  createdAt: string;
 }
 
 export interface OrganizationRecord {

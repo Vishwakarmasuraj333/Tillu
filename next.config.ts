@@ -16,6 +16,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  ...(process.env.BUILD_STANDALONE === "true" ? { output: "standalone" as const } : {}),
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [375, 425, 640, 768, 1024, 1280, 1440, 1920],

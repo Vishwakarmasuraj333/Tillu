@@ -5,12 +5,19 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import { contactFormSchema, type ContactFormInput } from "@/schemas/forms";
+import {
+  IS_BOT_CHALLENGE_ENABLED,
+  RecaptchaWidget,
+} from "@/components/forms/RecaptchaWidget";
 
 interface ContactFormProps {
   source?: "contact_page" | "home_footer" | "pricing_page";
 }
 
 export function ContactForm({ source = "contact_page" }: ContactFormProps) {
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [challengeReset, setChallengeReset] = useState(0);
   const [serverState, setServerState] = useState<{
     kind: "idle" | "success" | "error";
     message?: string;
@@ -37,12 +44,23 @@ export function ContactForm({ source = "contact_page" }: ContactFormProps) {
   });
 
   const onSubmit = async (values: ContactFormInput) => {
+    if (IS_BOT_CHALLENGE_ENABLED && !recaptchaToken && !turnstileToken) {
+      setServerState({
+        kind: "error",
+        message: "Please complete the security verification checkbox before submitting.",
+      });
+      return;
+    }
     setServerState({ kind: "idle" });
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          ...values,
+          recaptchaToken: recaptchaToken || undefined,
+          turnstileToken: turnstileToken || undefined,
+        }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -56,6 +74,9 @@ export function ContactForm({ source = "contact_page" }: ContactFormProps) {
           message:
             data.message || "Please verify your details and try submitting again.",
         });
+        setRecaptchaToken("");
+        setTurnstileToken("");
+        setChallengeReset((n) => n + 1);
         return;
       }
       setServerState({
@@ -64,6 +85,9 @@ export function ContactForm({ source = "contact_page" }: ContactFormProps) {
         referenceId: data.id,
         emailStatus: data.emailStatus,
       });
+      setRecaptchaToken("");
+      setTurnstileToken("");
+      setChallengeReset((n) => n + 1);
       reset({
         name: "",
         email: "",
@@ -240,6 +264,15 @@ export function ContactForm({ source = "contact_page" }: ContactFormProps) {
           </div>
         </div>
       )}
+
+      <RecaptchaWidget
+        theme="dark"
+        resetSignal={challengeReset}
+        onToken={(provider, tok) => {
+          if (provider === "recaptcha") setRecaptchaToken(tok);
+          else setTurnstileToken(tok);
+        }}
+      />
 
       <button
         type="submit"

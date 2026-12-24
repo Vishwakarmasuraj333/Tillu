@@ -108,7 +108,17 @@ export async function GET(request: Request) {
       emailConfigured: Boolean(process.env.RESEND_API_KEY),
       crmWebhookConfigured: Boolean(process.env.CRM_WEBHOOK_URL),
       paymentGatewayConfigured: Boolean(process.env.STRIPE_SECRET_KEY),
+      stripeMode: process.env.STRIPE_SECRET_KEY?.startsWith("sk_live_")
+        ? "live"
+        : process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_")
+          ? "test"
+          : "not_configured",
       stripeWebhookConfigured: Boolean(process.env.STRIPE_WEBHOOK_SECRET),
+      recaptchaConfigured: Boolean(
+        process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY &&
+          process.env.RECAPTCHA_SECRET_KEY
+      ),
+      turnstileConfigured: Boolean(process.env.TURNSTILE_SECRET_KEY),
       eventHostingConnected: false,
     },
     kpis: {

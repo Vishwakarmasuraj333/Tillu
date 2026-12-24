@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
+import bcrypt from "bcryptjs";
 import type {
   AdminNotificationRecord,
   AdminSessionUser,
@@ -12,6 +13,7 @@ import type {
   LeadMetaRecord,
   OrganizationMembershipRecord,
   OrganizationRecord,
+  PasswordResetTokenRecord,
   PaymentRecord,
   StoredAdminUser,
   SubscriptionRecord,
@@ -31,6 +33,7 @@ export interface SaasStore {
   notes: InternalNoteRecord[];
   notifications: AdminNotificationRecord[];
   auditLogs: AuditLogRecord[];
+  passwordResetTokens: PasswordResetTokenRecord[];
   processedWebhookEvents: string[];
 }
 
@@ -51,6 +54,7 @@ function createEmptyStore(): SaasStore {
     notes: [],
     notifications: [],
     auditLogs: [],
+    passwordResetTokens: [],
     processedWebhookEvents: [],
   };
 }
@@ -81,6 +85,9 @@ export async function readSaasStore(): Promise<SaasStore> {
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],
       notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
       auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
+      passwordResetTokens: Array.isArray(parsed.passwordResetTokens)
+        ? parsed.passwordResetTokens
+        : [],
       processedWebhookEvents: Array.isArray(parsed.processedWebhookEvents)
         ? parsed.processedWebhookEvents
         : [],
@@ -102,8 +109,13 @@ export async function readSaasStore(): Promise<SaasStore> {
 async function writeSaasStore(store: SaasStore): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
   const tmpPath = `${SAAS_STORE_PATH}.${crypto.randomUUID()}.tmp`;
-  await fs.writeFile(tmpPath, JSON.stringify(store, null, 2), "utf-8");
-  await fs.rename(tmpPath, SAAS_STORE_PATH);
+  try {
+    await fs.writeFile(tmpPath, JSON.stringify(store, null, 2), "utf-8");
+    await fs.rename(tmpPath, SAAS_STORE_PATH);
+  } catch (err) {
+    await fs.unlink(tmpPath).catch(() => {});
+    throw err;
+  }
 }
 
 export async function mutateSaasStore<T>(
@@ -130,14 +142,20 @@ export function slugify(input: string): string {
     .slice(0, 60);
 }
 
+const BCRYPT_ROUNDS = 12;
+
 export function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${derived}`;
+  return bcrypt.hashSync(password, BCRYPT_ROUNDS);
 }
 
 export function verifyPassword(password: string, storedHash: string): boolean {
   try {
+    if (!storedHash || password.length === 0 || password.length > 256) return false;
+    // Modern bcrypt hash ($2a$, $2b$, $2y$)
+    if (/^\$2[aby]\$/.test(storedHash)) {
+      return bcrypt.compareSync(password, storedHash);
+    }
+    // Backward-compatible legacy scrypt hash (salt:hex)
     const parts = storedHash.split(":");
     if (parts.length !== 2) return false;
     const [salt, keyHex] = parts;
@@ -151,6 +169,10 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   }
 }
 
+export function hashResetToken(rawToken: string): string {
+  return crypto.createHash("sha256").update(rawToken).digest("hex");
+}
+
 export function mapAdminRoleToWorkspaceRole(
   role: StoredAdminUser["role"]
 ): WorkspaceRole {
@@ -160,12 +182,18 @@ export function mapAdminRoleToWorkspaceRole(
 }
 
 export async function refreshSessionUser(
-  session: AdminSessionUser
+  session: AdminSessionUser,
+  issuedAtSec?: number
 ): Promise<AdminSessionUser | null> {
   if (session.userId === "root_operator") return session;
   const store = await readSaasStore();
   const record = store.adminUsers.find((u) => u.id === session.userId);
   if (!record || !record.active) return null;
+  // Immediately invalidate sessions issued prior to a password reset/change
+  if (record.passwordChangedAt && typeof issuedAtSec === "number") {
+    const changedSec = Math.floor(new Date(record.passwordChangedAt).getTime() / 1000);
+    if (issuedAtSec < changedSec) return null;
+  }
   return {
     userId: record.id,
     email: record.email,

@@ -6,9 +6,15 @@ import { cn } from "@/lib/utils";
 interface TilluLogoProps {
   className?: string;
   showWordmark?: boolean;
+  tone?: "dark" | "light";
 }
 
-export function TilluLogo({ className, showWordmark = true }: TilluLogoProps) {
+export function TilluLogo({
+  className,
+  showWordmark = true,
+  tone = "dark",
+}: TilluLogoProps) {
+  const isLight = tone === "light";
   const uid = useId().replace(/:/g, "");
   const frameGradId = `tilluFrame-${uid}`;
   const glassFillId = `tilluGlass-${uid}`;
@@ -137,7 +143,7 @@ export function TilluLogo({ className, showWordmark = true }: TilluLogoProps) {
           {/* Inner corner viewfinder brackets */}
           <path
             d="M10.5 14V11.2L15.4 10.3"
-            stroke="#FFFFFF"
+            stroke={isLight ? "#190134" : "#FFFFFF"}
             strokeWidth="1.95"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -161,7 +167,14 @@ export function TilluLogo({ className, showWordmark = true }: TilluLogoProps) {
 
       {showWordmark && (
         <span className="inline-flex items-baseline text-[23px] leading-none font-extrabold tracking-[-0.03em] sm:text-[26px]">
-          <span className="bg-gradient-to-b from-white via-[#F7FAFF] to-[#BFDFFF] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(72,216,255,0.35)] transition-all duration-300 group-hover:drop-shadow-[0_2px_14px_rgba(72,216,255,0.65)]">
+          <span
+            className={cn(
+              "bg-clip-text text-transparent transition-all duration-300",
+              isLight
+                ? "bg-gradient-to-b from-[#071426] via-[#190134] to-[#287BFF]"
+                : "bg-gradient-to-b from-white via-[#F7FAFF] to-[#BFDFFF] drop-shadow-[0_2px_10px_rgba(72,216,255,0.35)] group-hover:drop-shadow-[0_2px_14px_rgba(72,216,255,0.65)]"
+            )}
+          >
             Till
           </span>
           <svg

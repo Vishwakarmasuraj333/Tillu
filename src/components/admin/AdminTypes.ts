@@ -69,7 +69,10 @@ export interface DashboardResponse {
     emailConfigured: boolean;
     crmWebhookConfigured: boolean;
     paymentGatewayConfigured: boolean;
+    stripeMode?: string;
     stripeWebhookConfigured?: boolean;
+    recaptchaConfigured?: boolean;
+    turnstileConfigured?: boolean;
     eventHostingConnected: boolean;
   };
   kpis: {

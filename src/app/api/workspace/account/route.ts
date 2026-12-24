@@ -42,17 +42,23 @@ export async function PATCH(request: Request) {
     const user = store.adminUsers.find((u) => u.id === auth.user.userId);
     if (!user) return { error: "Account not found." as const, status: 404 };
 
+    const now = new Date().toISOString();
     if (parsed.data.newPassword) {
-      if (!parsed.data.currentPassword || !verifyPassword(parsed.data.currentPassword, user.passwordHash)) {
+      if (
+        !parsed.data.currentPassword ||
+        parsed.data.currentPassword.length > 256 ||
+        !verifyPassword(parsed.data.currentPassword, user.passwordHash)
+      ) {
         return { error: "Current password is incorrect." as const, status: 401 };
       }
       user.passwordHash = hashPassword(parsed.data.newPassword);
+      user.passwordChangedAt = now;
     }
 
     if (parsed.data.name) {
       user.name = parsed.data.name;
     }
-    user.updatedAt = new Date().toISOString();
+    user.updatedAt = now;
 
     return {
       user: {

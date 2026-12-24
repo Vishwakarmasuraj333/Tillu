@@ -529,6 +529,53 @@ body {
   animation: logoSparkPulse 2.8s ease-in-out infinite;
 }
 
+@keyframes waterWaveFlow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes waterWaveFlowReverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes waterWaveSwell {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) scaleY(1.06);
+  }
+}
+
+.animate-wave-slow {
+  animation: waterWaveFlow 22s linear infinite;
+  will-change: transform;
+}
+
+.animate-wave-mid {
+  animation: waterWaveFlowReverse 15s linear infinite;
+  will-change: transform;
+}
+
+.animate-wave-fast {
+  animation: waterWaveFlow 10.5s linear infinite;
+  will-change: transform;
+}
+
+.animate-wave-swell {
+  animation: waterWaveSwell 7s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent-cyan);
   outline-offset: 2px;

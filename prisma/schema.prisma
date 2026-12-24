@@ -82,23 +82,42 @@ enum PaymentStatus {
 }
 
 model AdminUser {
-  id             String      @id @default(cuid())
-  email          String      @unique
-  name           String
-  role           AdminRole   @default(support_staff)
-  passwordHash   String
-  active         Boolean     @default(true)
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
-  lastLoginAt    DateTime?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  id                String               @id @default(cuid())
+  email             String               @unique
+  name              String
+  role              AdminRole            @default(support_staff)
+  passwordHash      String
+  active            Boolean              @default(true)
+  organizationId    String?
+  organization      Organization?        @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
 
-  auditLogs      AuditLog[]
-  assignedNotes  InternalNote[]
+  auditLogs         AuditLog[]
+  assignedNotes     InternalNote[]
+  resetTokens       PasswordResetToken[]
 
   @@index([role])
   @@index([active])
+  @@index([organizationId, active])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([usedAt])
+  @@index([userId, usedAt, expiresAt])
 }
 
 model Organization {
@@ -151,6 +170,7 @@ model Customer {
   @@unique([organizationId, email])
   @@index([email])
   @@index([organizationId])
+  @@index([organizationId, active])
 }
 
 model Event {
@@ -170,6 +190,7 @@ model Event {
   organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, status])
+  @@index([organizationId, startDate])
   @@index([startDate])
 }
 
@@ -195,6 +216,7 @@ model Subscription {
   payments             PaymentRecord[]
 
   @@index([organizationId, status])
+  @@index([status, renewalDate])
   @@index([plan])
   @@index([stripeCustomerId])
 }
@@ -311,6 +333,7 @@ model InternalNote {
   author      AdminUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([entityType, entityId])
+  @@index([entityType, entityId, createdAt])
   @@index([createdAt])
 }
 
@@ -342,6 +365,7 @@ model AuditLog {
   actor      AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([action])
+  @@index([actorId, createdAt])
   @@index([entityType, entityId])
   @@index([createdAt])
 }

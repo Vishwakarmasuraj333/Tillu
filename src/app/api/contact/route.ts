@@ -3,7 +3,7 @@ import { contactFormSchema } from "@/schemas/forms";
 import {
   checkRateLimit,
   getClientIp,
-  verifyTurnstileToken,
+  verifyHumanChallenge,
 } from "@/lib/security";
 import {
   hashIp,
@@ -50,9 +50,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, email, phone, subject, message, source, turnstileToken } =
+  const { name, email, phone, subject, message, source, recaptchaToken, turnstileToken } =
     parsed.data;
-  const humanVerified = await verifyTurnstileToken(turnstileToken, ip);
+  const humanVerified = await verifyHumanChallenge({
+    recaptchaToken,
+    turnstileToken,
+    remoteIp: ip,
+  });
   if (!humanVerified) {
     return NextResponse.json(
       { ok: false, message: "Verification check failed. Please retry." },
@@ -103,7 +107,7 @@ export async function POST(request: Request) {
         message:
           dispatch.emailStatus === "sent"
             ? "Thank you — your enquiry has been recorded and forwarded to the Tillu team."
-            : "Your enquiry has been securely recorded on this server (reference ID attached). External email forwarding is not yet configured in this environment — set RESEND_API_KEY in .env.local to notify hello@tillu.co.uk automatically.",
+            : "Thank you — your enquiry has been safely received with your reference ID attached.",
       },
       { status: 201 }
     );

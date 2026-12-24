@@ -86,19 +86,32 @@ Re-running `--execute` is safe: every model uses `upsert` on its unique key, pre
 
 ---
 
-## 5. Admin Token & Staff / Customer Account Setup
+## 5. Admin Authentication, Super Admin Provisioning & Staff Setup
 
-1. Generate strong secrets:
+1. Generate strong signing secrets (store only in `.env.local` or hosting env vars):
    ```bash
-   node -e "console.log('ADMIN_API_TOKEN=' + require('crypto').randomBytes(32).toString('hex'))"
    node -e "console.log('ADMIN_SESSION_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
+   node -e "console.log('ADMIN_API_TOKEN=' + require('crypto').randomBytes(32).toString('hex'))"
    ```
-2. Visit `/admin`, select **Operator Token**, and sign in with `ADMIN_API_TOKEN`.
-3. Under **Organizations**, create your first customer organization.
-4. Under **Team & Roles**:
-   - Leave **Scope = Global Tillu Staff** to create internal `super_admin`, `admin`, `sales_manager`, `event_manager`, or `support_staff` accounts.
+   - `ADMIN_SESSION_SECRET` signs HMAC-SHA256 HTTP-only session cookies (`8h` standard, `14d` with Remember Me).
+   - `ADMIN_API_TOKEN` is preserved exclusively for automated/emergency API `Bearer` access and is **not** required on the `/admin` login screen.
+2. Provision your initial **Super Admin** account via CLI (no default passwords exist):
+   ```powershell
+   # Windows PowerShell
+   $env:SUPER_ADMIN_EMAIL="admin@tillu.co.uk"
+   $env:SUPER_ADMIN_NAME="Tillu Owner"
+   $env:SUPER_ADMIN_PASSWORD="<strong-unique-password-min-10-chars>"
+   node scripts/provision-super-admin.mjs
+   ```
+   Pass `--update-password` only when intentionally rotating an existing account.
+3. Visit `/admin` and sign in using **Email Address + Password**.
+4. Under **Team & Roles** (Super Admin only):
+   - Leave **Scope = Global Tillu Staff** to create individual `super_admin`, `admin`, `sales_manager`, `event_manager`, or `support_staff` accounts.
    - Select **Scope = Org: `<Organization>`** to provision Customer Workspace accounts that sign in at `/workspace`.
-5. Passwords are hashed using Node `crypto.scryptSync` with per-user 16-byte random salts. Deactivating an account immediately revokes active sessions.
+5. Password security:
+   - All new and reset passwords are hashed with **bcrypt (`cost 12`)** (`bcryptjs`). Legacy `scrypt` hashes remain transparently verifiable for backward compatibility.
+   - Password reset (`/api/admin/forgot-password` → `/api/admin/reset-password`) uses SHA-256-hashed, single-use, 30-minute expiring tokens delivered via **Resend** (`RESEND_API_KEY`) and immediately revokes all older sessions (`passwordChangedAt`).
+   - Deactivating an account immediately revokes active sessions.
 
 ---
 

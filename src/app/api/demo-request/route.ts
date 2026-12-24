@@ -3,7 +3,7 @@ import { demoRequestSchema } from "@/schemas/forms";
 import {
   checkRateLimit,
   getClientIp,
-  verifyTurnstileToken,
+  verifyHumanChallenge,
 } from "@/lib/security";
 import {
   hashIp,
@@ -61,10 +61,15 @@ export async function POST(request: Request) {
     targetTimeline,
     preferredContact,
     goals,
+    recaptchaToken,
     turnstileToken,
   } = parsed.data;
 
-  const humanVerified = await verifyTurnstileToken(turnstileToken, ip);
+  const humanVerified = await verifyHumanChallenge({
+    recaptchaToken,
+    turnstileToken,
+    remoteIp: ip,
+  });
   if (!humanVerified) {
     return NextResponse.json(
       { ok: false, message: "Spam verification failed. Please retry." },
@@ -123,7 +128,7 @@ export async function POST(request: Request) {
         message:
           dispatch.emailStatus === "sent"
             ? "Demo request received and sent to the Tillu specialists. We will reach out shortly."
-            : "Demo request saved securely on this server. External email/CRM dispatch is not yet configured in this environment — configure RESEND_API_KEY and CRM_WEBHOOK_URL in .env.local for automated routing.",
+            : "Thank you — your demo request has been safely received. Our team will review it shortly.",
       },
       { status: 201 }
     );

@@ -2,16 +2,13 @@
 
 import { useState } from "react";
 import {
-  AlertTriangle,
   Building2,
   CalendarDays,
-  CreditCard,
   Plus,
   ShieldCheck,
   Trash2,
   UserPlus,
 } from "lucide-react";
-import { EVENT_PLATFORM_MODULES } from "@/lib/event-platform";
 import { ROLE_LABELS } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 import type { DashboardResponse } from "./AdminTypes";
@@ -35,16 +32,16 @@ interface CommonProps {
 
 function cardClass(dark: boolean) {
   return dark
-    ? "border-slate-800 bg-[#0B1730] text-slate-100"
-    : "border-slate-200 bg-white text-slate-900 shadow-sm";
+    ? "border-white/[0.08] bg-[#0B1730]/90 text-slate-100 shadow-[0_12px_40px_-20px_rgba(0,0,0,0.65)]"
+    : "border-slate-200/90 bg-white text-slate-900 shadow-sm";
 }
 
 function inputClass(dark: boolean) {
   return cn(
-    "w-full rounded-xl border px-3.5 py-2 text-sm focus:border-[#287BFF] focus:outline-none",
+    "w-full rounded-xl border px-3.5 py-2 text-sm transition focus:border-[#48D8FF] focus:outline-none",
     dark
-      ? "border-slate-700 bg-[#071426] text-white placeholder:text-slate-500"
-      : "border-slate-200 bg-white text-slate-900 placeholder:text-slate-400"
+      ? "border-white/10 bg-[#050C1B]/80 text-white placeholder:text-slate-500"
+      : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-500"
   );
 }
 
@@ -84,8 +81,8 @@ export function OrganizationsModule({
     dashboard.user.role
   );
   const isSuper = dashboard.user.role === "super_admin";
-  const borderB = dark ? "border-slate-800" : "border-slate-100";
-  const divider = dark ? "divide-slate-800" : "divide-slate-100";
+  const borderB = dark ? "border-white/[0.08]" : "border-slate-200";
+  const divider = dark ? "divide-white/[0.06]" : "divide-slate-200";
 
   const q = (search || globalQuery).trim().toLowerCase();
   const filteredOrgs = dashboard.data.organizations.filter((o) => {
@@ -240,7 +237,7 @@ export function OrganizationsModule({
                 "inline-flex items-center justify-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition",
                 dark
                   ? "border-slate-700 bg-slate-800 text-white hover:bg-slate-700"
-                  : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                  : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
               )}
             >
               <UserPlus className="h-4 w-4" />
@@ -311,7 +308,7 @@ export function OrganizationsModule({
         {/* Mobile Cards */}
         <div className={cn("divide-y md:hidden", divider)}>
           {filteredOrgs.length === 0 ? (
-            <p className="p-8 text-center text-xs text-slate-500">
+            <p className={cn("p-8 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
               No organizations match this view. Click &ldquo;New Org&rdquo; to create a tenant record.
             </p>
           ) : (
@@ -327,13 +324,13 @@ export function OrganizationsModule({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{org.name}</p>
-                    <p className="truncate text-xs text-slate-500">{org.primaryEmail}</p>
+                    <p className={cn("truncate text-xs", dark ? "text-slate-400" : "text-slate-600")}>{org.primaryEmail}</p>
                   </div>
                   <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold capitalize", orgBadge(org.status))}>
                     {org.status}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   {org.industry || "—"} · {org.country || "—"}
                 </p>
                 {canWriteOrgs && (
@@ -358,7 +355,7 @@ export function OrganizationsModule({
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
-              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-400" : "text-slate-500")}>
+              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-300 bg-white/[0.02]" : "text-slate-700 bg-slate-50")}>
                 <th className="px-5 py-3">Organization</th>
                 <th className="px-5 py-3">Primary Email</th>
                 <th className="px-5 py-3">Industry / Country</th>
@@ -369,7 +366,7 @@ export function OrganizationsModule({
             <tbody className={cn("divide-y", divider)}>
               {filteredOrgs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-10 text-center text-xs text-slate-500">
+                  <td colSpan={5} className={cn("px-5 py-10 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
                     No organizations match this view. Click &ldquo;New Org&rdquo; to create a tenant record.
                   </td>
                 </tr>
@@ -387,7 +384,7 @@ export function OrganizationsModule({
                   >
                     <td className="px-5 py-3.5">
                       <p className="font-semibold">{org.name}</p>
-                      <p className="font-mono text-[11px] text-slate-500">{org.id}</p>
+                      <p className={cn("font-mono text-[11px]", dark ? "text-slate-400" : "text-slate-600")}>{org.id}</p>
                     </td>
                     <td className="px-5 py-3.5 text-xs">{org.primaryEmail}</td>
                     <td className="px-5 py-3.5 text-xs">{org.industry || "—"} · {org.country || "—"}</td>
@@ -427,7 +424,7 @@ export function OrganizationsModule({
         {/* Mobile Cards */}
         <div className={cn("divide-y md:hidden", divider)}>
           {selectedCustomers.length === 0 ? (
-            <p className="p-8 text-center text-xs text-slate-500">
+            <p className={cn("p-8 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
               No customers recorded for this view yet.
             </p>
           ) : (
@@ -440,13 +437,13 @@ export function OrganizationsModule({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{c.fullName}</p>
-                      <p className="truncate text-xs text-slate-500">{c.email}</p>
+                      <p className={cn("truncate text-xs", dark ? "text-slate-400" : "text-slate-600")}>{c.email}</p>
                     </div>
                     <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold", c.active ? (dark ? "bg-emerald-950/40 text-emerald-300" : "bg-emerald-100 text-emerald-700") : (dark ? "bg-slate-800 text-slate-300" : "bg-slate-200 text-slate-700"))}>
                       {c.active ? "Active" : "Inactive"}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500">{orgName} · {c.jobTitle || "—"}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">{orgName} · {c.jobTitle || "—"}</p>
                   {canWriteOrgs && (
                     <div className="flex items-center justify-between pt-1">
                       <button type="button" onClick={() => toggleCustomer(c.id, c.active)} className="text-xs font-semibold text-[#287BFF] hover:underline">
@@ -468,7 +465,7 @@ export function OrganizationsModule({
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[660px] border-collapse text-left text-sm">
             <thead>
-              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-400" : "text-slate-500")}>
+              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-300 bg-white/[0.02]" : "text-slate-700 bg-slate-50")}>
                 <th className="px-5 py-3">Customer</th>
                 <th className="px-5 py-3">Organization</th>
                 <th className="px-5 py-3">Role / Phone</th>
@@ -479,7 +476,7 @@ export function OrganizationsModule({
             <tbody className={cn("divide-y", divider)}>
               {selectedCustomers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-xs text-slate-500">
+                  <td colSpan={5} className={cn("px-5 py-8 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
                     No customers recorded for this view yet.
                   </td>
                 </tr>
@@ -492,7 +489,7 @@ export function OrganizationsModule({
                     <tr key={c.id}>
                       <td className="px-5 py-3">
                         <p className="font-medium">{c.fullName}</p>
-                        <p className="text-xs text-slate-500">{c.email}</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-400">{c.email}</p>
                       </td>
                       <td className="px-5 py-3 text-xs">{orgName}</td>
                       <td className="px-5 py-3 text-xs">{c.jobTitle || "—"} · {c.phone || "—"}</td>
@@ -536,7 +533,6 @@ export function EventsModule({
   notify,
 }: CommonProps) {
   const [showForm, setShowForm] = useState(false);
-  const [showRoadmap, setShowRoadmap] = useState(false);
   const [statusFilter, setStatusFilter] = useState<"all" | EventStatus>("all");
   const [formatFilter, setFormatFilter] = useState<"all" | EventFormat>("all");
   const [form, setForm] = useState({
@@ -552,8 +548,8 @@ export function EventsModule({
   });
 
   const canWrite = ["super_admin", "admin", "event_manager"].includes(dashboard.user.role);
-  const borderB = dark ? "border-slate-800" : "border-slate-100";
-  const divider = dark ? "divide-slate-800" : "divide-slate-100";
+  const borderB = dark ? "border-white/[0.08]" : "border-slate-200";
+  const divider = dark ? "divide-white/[0.06]" : "divide-slate-200";
 
   const q = globalQuery.trim().toLowerCase();
   const events = dashboard.data.events.filter((e) => {
@@ -602,52 +598,6 @@ export function EventsModule({
 
   return (
     <div className="space-y-5">
-      <div
-        className={cn(
-          "flex flex-col gap-3 rounded-2xl border p-4 text-xs sm:flex-row sm:items-start sm:justify-between",
-          dark
-            ? "border-amber-500/30 bg-amber-950/25 text-amber-100"
-            : "border-amber-300/60 bg-amber-50 text-amber-900"
-        )}
-      >
-        <div className="flex items-start gap-3">
-          <AlertTriangle className={cn("mt-0.5 h-4 w-4 shrink-0", dark ? "text-amber-400" : "text-amber-600")} />
-          <p className="max-w-3xl leading-relaxed">
-            <strong>Data-Management Foundation:</strong> Stores real event metadata,
-            schedules, lifecycle status, and organization ownership. The live 3D
-            virtual venue hosting engine is <em>not</em> connected in this repository.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowRoadmap((v) => !v)}
-          className={cn(
-            "shrink-0 rounded-lg border px-3 py-1.5 font-semibold transition",
-            dark
-              ? "border-amber-400/40 bg-amber-900/30 text-amber-100 hover:bg-amber-900/50"
-              : "border-amber-400 bg-white text-amber-900 hover:bg-amber-100"
-          )}
-        >
-          {showRoadmap ? "Hide Module Matrix" : "View 17-Module Matrix"}
-        </button>
-      </div>
-
-      {showRoadmap && (
-        <div className={cn("grid gap-3 rounded-2xl border p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3", cardClass(dark))}>
-          {EVENT_PLATFORM_MODULES.map((m) => (
-            <div key={m.id} className={cn("rounded-xl border p-3.5 text-xs", dark ? "border-slate-800 bg-slate-900/60" : "border-slate-200 bg-slate-50")}>
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold">{m.name}</p>
-                <span className={cn("shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase", m.status === "implemented" ? (dark ? "bg-emerald-950/60 text-emerald-300" : "bg-emerald-100 text-emerald-800") : m.status === "foundation" ? (dark ? "bg-sky-950/60 text-sky-300" : "bg-sky-100 text-sky-800") : (dark ? "bg-slate-800 text-slate-300" : "bg-slate-200 text-slate-700"))}>
-                  {m.status.replace("_", " ")}
-                </span>
-              </div>
-              <p className={cn("mt-1", dark ? "text-slate-400" : "text-slate-500")}>{m.requiredIntegration}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="grid grid-cols-2 gap-2 sm:flex">
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | EventStatus)} className={cn(inputClass(dark), "w-full sm:w-40")}>
@@ -708,7 +658,7 @@ export function EventsModule({
         {/* Mobile Cards */}
         <div className={cn("divide-y md:hidden", divider)}>
           {events.length === 0 ? (
-            <p className="p-8 text-center text-xs text-slate-500">No event records match this view.</p>
+            <p className={cn("p-8 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>No event records match this view.</p>
           ) : (
             events.map((ev) => {
               const orgName = dashboard.data.organizations.find((o) => o.id === ev.organizationId)?.name || ev.organizationId;
@@ -717,13 +667,13 @@ export function EventsModule({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{ev.name}</p>
-                      <p className="text-xs text-slate-500">{orgName} · {ev.eventType.replace("_", " ")}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400">{orgName} · {ev.eventType.replace("_", " ")}</p>
                     </div>
                     <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold capitalize", ev.status === "published" ? (dark ? "bg-emerald-950/50 text-emerald-300" : "bg-emerald-100 text-emerald-700") : (dark ? "bg-sky-950/50 text-sky-300" : "bg-sky-100 text-sky-700"))}>
                       {ev.status}
                     </span>
                   </div>
-                  <p className="font-mono text-[11px] text-slate-400">
+                  <p className={cn("font-mono text-[11px]", dark ? "text-slate-400" : "text-slate-600")}>
                     {ev.startDate.slice(0, 10)} → {ev.endDate.slice(0, 10)} · {ev.expectedAttendees.toLocaleString()} attendees
                   </p>
                   {canWrite && (
@@ -735,7 +685,7 @@ export function EventsModule({
                         <button type="button" onClick={() => setEventStatus(ev.id, "unpublished")} className="text-amber-500 hover:underline">Unpublish</button>
                       )}
                       {ev.status !== "archived" && (
-                        <button type="button" onClick={() => setEventStatus(ev.id, "archived")} className="text-slate-400 hover:underline">Archive</button>
+                        <button type="button" onClick={() => setEventStatus(ev.id, "archived")} className={cn("hover:underline", dark ? "text-slate-300" : "text-slate-700")}>Archive</button>
                       )}
                       <button type="button" onClick={() => deleteEvent(ev.id, ev.name)} className="ml-auto inline-flex items-center gap-1 text-rose-500">
                         <Trash2 className="h-3.5 w-3.5" />
@@ -753,7 +703,7 @@ export function EventsModule({
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[780px] border-collapse text-left text-sm">
             <thead>
-              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-400" : "text-slate-500")}>
+              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-300 bg-white/[0.02]" : "text-slate-700 bg-slate-50")}>
                 <th className="px-5 py-3">Event</th>
                 <th className="px-5 py-3">Organization</th>
                 <th className="px-5 py-3">Format</th>
@@ -764,7 +714,7 @@ export function EventsModule({
             </thead>
             <tbody className={cn("divide-y", divider)}>
               {events.length === 0 ? (
-                <tr><td colSpan={6} className="px-5 py-10 text-center text-xs text-slate-500">No event records match this view.</td></tr>
+                <tr><td colSpan={6} className={cn("px-5 py-10 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>No event records match this view.</td></tr>
               ) : (
                 events.map((ev) => {
                   const orgName = dashboard.data.organizations.find((o) => o.id === ev.organizationId)?.name || ev.organizationId;
@@ -772,7 +722,7 @@ export function EventsModule({
                     <tr key={ev.id}>
                       <td className="px-5 py-3.5">
                         <p className="font-semibold">{ev.name}</p>
-                        <p className="text-xs text-slate-500">Est. {ev.expectedAttendees.toLocaleString()} attendees</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-400">Est. {ev.expectedAttendees.toLocaleString()} attendees</p>
                       </td>
                       <td className="px-5 py-3.5 text-xs">{orgName}</td>
                       <td className="px-5 py-3.5 text-xs capitalize">{ev.eventType.replace("_", " ")}</td>
@@ -792,7 +742,7 @@ export function EventsModule({
                               <button type="button" onClick={() => setEventStatus(ev.id, "unpublished")} className="text-amber-500 hover:underline">Unpublish</button>
                             )}
                             {ev.status !== "archived" && (
-                              <button type="button" onClick={() => setEventStatus(ev.id, "archived")} className="text-slate-400 hover:underline">Archive</button>
+                              <button type="button" onClick={() => setEventStatus(ev.id, "archived")} className={cn("hover:underline", dark ? "text-slate-300" : "text-slate-700")}>Archive</button>
                             )}
                             <button type="button" onClick={() => deleteEvent(ev.id, ev.name)} aria-label={`Delete ${ev.name}`} className="text-rose-500 hover:text-rose-600">
                               <Trash2 className="h-3.5 w-3.5" />
@@ -837,8 +787,8 @@ export function SubscriptionsModule({
 
   const canWrite = ["super_admin", "admin"].includes(dashboard.user.role);
   const isSuper = dashboard.user.role === "super_admin";
-  const borderB = dark ? "border-slate-800" : "border-slate-100";
-  const divider = dark ? "divide-slate-800" : "divide-slate-100";
+  const borderB = dark ? "border-white/[0.08]" : "border-slate-200";
+  const divider = dark ? "divide-white/[0.06]" : "divide-slate-200";
   const q = globalQuery.trim().toLowerCase();
 
   const subs = dashboard.data.subscriptions.filter((s) => {
@@ -905,27 +855,6 @@ export function SubscriptionsModule({
 
   return (
     <div className="space-y-5">
-      {!dashboard.integrations.paymentGatewayConfigured && (
-        <div
-          className={cn(
-            "flex items-start gap-3 rounded-2xl border p-4 text-xs",
-            dark
-              ? "border-[#48D8FF]/30 bg-[#0d2144] text-blue-100"
-              : "border-blue-200 bg-blue-50 text-blue-900"
-          )}
-        >
-          <CreditCard className={cn("mt-0.5 h-4 w-4 shrink-0", dark ? "text-[#48D8FF]" : "text-[#287BFF]")} />
-          <p className="leading-relaxed">
-            <strong>Payment Gateway Pending:</strong> Verified Tillu plans
-            (Hosted by Tillu: Standard £99, Essential £199, Enterprise £299 per
-            stand/month; Self Managed: custom quote) are tracked accurately below.
-            No simulated transactions, fake invoices, or fabricated revenue are
-            generated. Set <code>STRIPE_SECRET_KEY</code> and{" "}
-            <code>STRIPE_WEBHOOK_SECRET</code> to enable live checkout &amp; sync.
-          </p>
-        </div>
-      )}
-
       {canWrite && (
         <div className="flex justify-end">
           <button type="button" onClick={() => setShowForm((v) => !v)} className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#287BFF] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1d6ae6] sm:w-auto">
@@ -973,7 +902,7 @@ export function SubscriptionsModule({
         {/* Mobile Cards */}
         <div className={cn("divide-y md:hidden", divider)}>
           {subs.length === 0 ? (
-            <p className="p-8 text-center text-xs text-slate-500">No subscriptions recorded yet.</p>
+            <p className={cn("p-8 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>No subscriptions recorded yet.</p>
           ) : (
             subs.map((sub) => {
               const orgName = dashboard.data.organizations.find((o) => o.id === sub.organizationId)?.name || sub.organizationId;
@@ -990,11 +919,11 @@ export function SubscriptionsModule({
                       {sub.monthlyRateGbp !== null ? `£${sub.monthlyRateGbp}` : "Quote"}
                     </span>
                   </div>
-                  <p className="font-mono text-[11px] text-slate-400">
+                  <p className={cn("font-mono text-[11px]", dark ? "text-slate-400" : "text-slate-600")}>
                     {sub.startDate.slice(0, 10)}{sub.renewalDate ? ` → ${sub.renewalDate.slice(0, 10)}` : ""}
                   </p>
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <select disabled={!canWrite} value={sub.status} onChange={(e) => updateSubStatus(sub.id, e.target.value as SubscriptionStatus)} className={cn("rounded-lg border px-2 py-1 text-xs capitalize", dark ? "border-slate-700 bg-[#071426] text-white" : "border-slate-200 bg-slate-50 text-slate-800")}>
+                    <select disabled={!canWrite} value={sub.status} onChange={(e) => updateSubStatus(sub.id, e.target.value as SubscriptionStatus)} className={cn("rounded-lg border px-2 py-1 text-xs capitalize", dark ? "border-white/15 bg-[#050C1B] text-white" : "border-slate-300 bg-white text-slate-900")}>
                       <option value="pending">Pending</option>
                       <option value="active">Active</option>
                       <option value="past_due">Past Due</option>
@@ -1025,7 +954,7 @@ export function SubscriptionsModule({
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[780px] border-collapse text-left text-sm">
             <thead>
-              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-400" : "text-slate-500")}>
+              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-300 bg-white/[0.02]" : "text-slate-700 bg-slate-50")}>
                 <th className="px-5 py-3">Organization</th>
                 <th className="px-5 py-3">Mode / Plan</th>
                 <th className="px-5 py-3">Rate</th>
@@ -1036,7 +965,7 @@ export function SubscriptionsModule({
             </thead>
             <tbody className={cn("divide-y", divider)}>
               {subs.length === 0 ? (
-                <tr><td colSpan={6} className="px-5 py-10 text-center text-xs text-slate-500">No subscriptions recorded yet.</td></tr>
+                <tr><td colSpan={6} className={cn("px-5 py-10 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>No subscriptions recorded yet.</td></tr>
               ) : (
                 subs.map((sub) => {
                   const orgName = dashboard.data.organizations.find((o) => o.id === sub.organizationId)?.name || sub.organizationId;
@@ -1050,7 +979,7 @@ export function SubscriptionsModule({
                         {sub.monthlyRateGbp !== null ? `£${sub.monthlyRateGbp}/stand/mo` : "Custom quote"}
                       </td>
                       <td className="px-5 py-3.5">
-                        <select disabled={!canWrite} value={sub.status} onChange={(e) => updateSubStatus(sub.id, e.target.value as SubscriptionStatus)} className={cn("rounded-lg border px-2 py-1 text-[11px] font-semibold capitalize", dark ? "border-slate-700 bg-[#071426] text-white" : "border-slate-200 bg-slate-50 text-slate-800")}>
+                        <select disabled={!canWrite} value={sub.status} onChange={(e) => updateSubStatus(sub.id, e.target.value as SubscriptionStatus)} className={cn("rounded-lg border px-2 py-1 text-[11px] font-semibold capitalize", dark ? "border-white/15 bg-[#050C1B] text-white" : "border-slate-300 bg-white text-slate-900")}>
                           <option value="pending">Pending</option>
                           <option value="active">Active</option>
                           <option value="past_due">Past Due</option>
@@ -1093,60 +1022,64 @@ export function SubscriptionsModule({
         <div className={cn("overflow-hidden rounded-2xl border p-5", cardClass(dark))}>
           <h3 className="mb-3 text-sm font-semibold">Invoices ({dashboard.data.invoices.length})</h3>
           {dashboard.data.invoices.length === 0 ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               No invoices recorded yet. Real invoices sync automatically via Stripe webhooks.
             </p>
           ) : (
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className={cn("border-b text-slate-500", borderB)}>
-                  <th className="py-2">Number</th>
-                  <th className="py-2">Amount</th>
-                  <th className="py-2">Status</th>
-                  <th className="py-2">Issued</th>
-                </tr>
-              </thead>
-              <tbody className={cn("divide-y", divider)}>
-                {dashboard.data.invoices.map((inv) => (
-                  <tr key={inv.id}>
-                    <td className="py-2 font-mono">{inv.invoiceNumber}</td>
-                    <td className="py-2 font-mono">£{inv.amountGbp}</td>
-                    <td className="py-2 capitalize">{inv.status}</td>
-                    <td className="py-2 font-mono text-slate-500">{inv.issuedAt.slice(0, 10)}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[360px] text-left text-xs">
+                <thead>
+                  <tr className={cn("border-b text-slate-500", borderB)}>
+                    <th className="py-2">Number</th>
+                    <th className="py-2">Amount</th>
+                    <th className="py-2">Status</th>
+                    <th className="py-2">Issued</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className={cn("divide-y", divider)}>
+                  {dashboard.data.invoices.map((inv) => (
+                    <tr key={inv.id}>
+                      <td className="py-2 font-mono">{inv.invoiceNumber}</td>
+                      <td className="py-2 font-mono">£{inv.amountGbp}</td>
+                      <td className="py-2 capitalize">{inv.status}</td>
+                      <td className="py-2 font-mono text-slate-500">{inv.issuedAt.slice(0, 10)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
 
         <div className={cn("overflow-hidden rounded-2xl border p-5", cardClass(dark))}>
           <h3 className="mb-3 text-sm font-semibold">Payment Records ({dashboard.data.payments.length})</h3>
           {dashboard.data.payments.length === 0 ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               No verified payment gateway transactions recorded yet. Revenue remains unpopulated until real payments settle.
             </p>
           ) : (
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className={cn("border-b text-slate-500", borderB)}>
-                  <th className="py-2">Provider / Ref</th>
-                  <th className="py-2">Amount</th>
-                  <th className="py-2">Status</th>
-                  <th className="py-2">Date</th>
-                </tr>
-              </thead>
-              <tbody className={cn("divide-y", divider)}>
-                {dashboard.data.payments.map((p) => (
-                  <tr key={p.id}>
-                    <td className="py-2 font-mono">{p.provider} · {p.externalTxnId?.slice(-8) || p.id.slice(-8)}</td>
-                    <td className="py-2 font-mono">£{p.amountGbp}</td>
-                    <td className="py-2 capitalize">{p.status}</td>
-                    <td className="py-2 font-mono text-slate-500">{p.recordedAt.slice(0, 10)}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[360px] text-left text-xs">
+                <thead>
+                  <tr className={cn("border-b text-slate-500", borderB)}>
+                    <th className="py-2">Provider / Ref</th>
+                    <th className="py-2">Amount</th>
+                    <th className="py-2">Status</th>
+                    <th className="py-2">Date</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className={cn("divide-y", divider)}>
+                  {dashboard.data.payments.map((p) => (
+                    <tr key={p.id}>
+                      <td className="py-2 font-mono">{p.provider} · {p.externalTxnId?.slice(-8) || p.id.slice(-8)}</td>
+                      <td className="py-2 font-mono">£{p.amountGbp}</td>
+                      <td className="py-2 capitalize">{p.status}</td>
+                      <td className="py-2 font-mono text-slate-500">{p.recordedAt.slice(0, 10)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>
@@ -1165,8 +1098,8 @@ export function UsersModule({
   notify,
 }: CommonProps) {
   const isSuper = dashboard.user.role === "super_admin";
-  const borderB = dark ? "border-slate-800" : "border-slate-100";
-  const divider = dark ? "divide-slate-800" : "divide-slate-100";
+  const borderB = dark ? "border-white/[0.08]" : "border-slate-200";
+  const divider = dark ? "divide-white/[0.06]" : "divide-slate-200";
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -1248,7 +1181,7 @@ export function UsersModule({
         {/* Mobile Cards */}
         <div className={cn("divide-y md:hidden", divider)}>
           {staff.length === 0 ? (
-            <p className="p-8 text-center text-xs text-slate-500">
+            <p className={cn("p-8 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
               No individual accounts created yet. Root Super Admin access operates via <code>ADMIN_API_TOKEN</code>.
             </p>
           ) : (
@@ -1261,8 +1194,8 @@ export function UsersModule({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{u.name}</p>
-                      <p className="truncate text-xs text-slate-500">{u.email}</p>
-                      <p className="text-[11px] text-slate-400">{orgName}</p>
+                      <p className={cn("truncate text-xs", dark ? "text-slate-400" : "text-slate-600")}>{u.email}</p>
+                      <p className={cn("text-[11px]", dark ? "text-slate-400" : "text-slate-600")}>{orgName}</p>
                     </div>
                     <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold", u.active ? (dark ? "bg-emerald-950/50 text-emerald-300" : "bg-emerald-100 text-emerald-700") : (dark ? "bg-slate-800 text-slate-300" : "bg-slate-200 text-slate-700"))}>
                       {u.active ? "Active" : "Disabled"}
@@ -1270,7 +1203,7 @@ export function UsersModule({
                   </div>
                   <div className="flex items-center justify-between gap-2 pt-1">
                     {isSuper ? (
-                      <select value={u.role} onChange={(e) => changeRole(u.id, e.target.value as AdminRole)} className={cn("rounded-lg border px-2 py-1 text-xs", dark ? "border-slate-700 bg-[#071426] text-white" : "border-slate-200 bg-slate-50 text-slate-800")}>
+                      <select value={u.role} onChange={(e) => changeRole(u.id, e.target.value as AdminRole)} className={cn("rounded-lg border px-2 py-1 text-xs", dark ? "border-white/15 bg-[#050C1B] text-white" : "border-slate-300 bg-white text-slate-900")}>
                         {(Object.keys(ROLE_LABELS) as AdminRole[]).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                       </select>
                     ) : (
@@ -1292,7 +1225,7 @@ export function UsersModule({
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[720px] border-collapse text-left text-sm">
             <thead>
-              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-400" : "text-slate-500")}>
+              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-300 bg-white/[0.02]" : "text-slate-700 bg-slate-50")}>
                 <th className="px-5 py-3">Name / Email</th>
                 <th className="px-5 py-3">Scope</th>
                 <th className="px-5 py-3">Role</th>
@@ -1304,7 +1237,7 @@ export function UsersModule({
             <tbody className={cn("divide-y", divider)}>
               {staff.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-10 text-center text-xs text-slate-500">
+                  <td colSpan={6} className={cn("px-5 py-10 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>
                     No individual accounts created yet. Root Super Admin access operates via <code>ADMIN_API_TOKEN</code>.
                   </td>
                 </tr>
@@ -1317,12 +1250,12 @@ export function UsersModule({
                     <tr key={u.id}>
                       <td className="px-5 py-3.5">
                         <p className="font-medium">{u.name}</p>
-                        <p className="text-xs text-slate-500">{u.email}</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-400">{u.email}</p>
                       </td>
                       <td className="px-5 py-3.5 text-xs">{orgName}</td>
                       <td className="px-5 py-3.5 text-xs font-semibold">
                         {isSuper ? (
-                          <select value={u.role} onChange={(e) => changeRole(u.id, e.target.value as AdminRole)} className={cn("rounded-lg border px-2 py-1 text-xs", dark ? "border-slate-700 bg-[#071426] text-white" : "border-slate-200 bg-slate-50 text-slate-800")}>
+                          <select value={u.role} onChange={(e) => changeRole(u.id, e.target.value as AdminRole)} className={cn("rounded-lg border px-2 py-1 text-xs", dark ? "border-white/15 bg-[#050C1B] text-white" : "border-slate-300 bg-white text-slate-900")}>
                             {(Object.keys(ROLE_LABELS) as AdminRole[]).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                           </select>
                         ) : (
@@ -1334,7 +1267,7 @@ export function UsersModule({
                           {u.active ? "Active" : "Disabled"}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-slate-500">
+                      <td className={cn("px-5 py-3.5 font-mono text-xs", dark ? "text-slate-300" : "text-slate-700")}>
                         {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString("en-GB") : "Never"}
                       </td>
                       <td className="px-5 py-3.5">
@@ -1369,8 +1302,8 @@ export function AuditLogsModule({
   globalQuery?: string;
 }) {
   const [actionFilter, setActionFilter] = useState("");
-  const borderB = dark ? "border-slate-800" : "border-slate-100";
-  const divider = dark ? "divide-slate-800" : "divide-slate-100";
+  const borderB = dark ? "border-white/[0.08]" : "border-slate-200";
+  const divider = dark ? "divide-white/[0.06]" : "divide-slate-200";
   const q = (actionFilter || globalQuery).trim().toLowerCase();
 
   const logs = dashboard.data.auditLogs.filter(
@@ -1392,7 +1325,7 @@ export function AuditLogsModule({
           placeholder="Filter by action, actor, or entity..."
           className={cn(inputClass(dark), "w-full sm:w-72")}
         />
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-slate-600 dark:text-slate-400">
           Showing {logs.length} of {dashboard.data.auditLogs.length} events
         </span>
       </div>
@@ -1405,18 +1338,18 @@ export function AuditLogsModule({
         {/* Mobile Cards */}
         <div className={cn("divide-y md:hidden", divider)}>
           {logs.length === 0 ? (
-            <p className="p-8 text-center text-xs text-slate-500">No matching audit events recorded yet.</p>
+            <p className={cn("p-8 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>No matching audit events recorded yet.</p>
           ) : (
             logs.map((log) => (
               <div key={log.id} className="space-y-1 p-4 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate font-mono font-semibold text-[#287BFF]">{log.action}</p>
-                  <span className="shrink-0 font-mono text-[10px] text-slate-400">
+                  <p className={cn("truncate font-mono font-semibold", dark ? "text-[#48D8FF]" : "text-blue-700")}>{log.action}</p>
+                  <span className={cn("shrink-0 font-mono text-[10px]", dark ? "text-slate-400" : "text-slate-600")}>
                     {new Date(log.createdAt).toLocaleTimeString("en-GB")}
                   </span>
                 </div>
-                <p className="truncate text-slate-500">{log.actorEmail} ({log.actorRole})</p>
-                <p className="truncate font-mono text-[10px] text-slate-400">
+                <p className={cn("truncate", dark ? "text-slate-400" : "text-slate-600")}>{log.actorEmail} ({log.actorRole})</p>
+                <p className={cn("truncate font-mono text-[10px]", dark ? "text-slate-400" : "text-slate-600")}>
                   {log.entityType}{log.entityId ? ` · ${log.entityId}` : ""}
                 </p>
               </div>
@@ -1428,7 +1361,7 @@ export function AuditLogsModule({
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[720px] border-collapse text-left text-sm">
             <thead>
-              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-400" : "text-slate-500")}>
+              <tr className={cn("border-b text-xs uppercase tracking-wider", borderB, dark ? "text-slate-300 bg-white/[0.02]" : "text-slate-700 bg-slate-50")}>
                 <th className="px-5 py-3">Timestamp</th>
                 <th className="px-5 py-3">Actor</th>
                 <th className="px-5 py-3">Action</th>
@@ -1437,17 +1370,17 @@ export function AuditLogsModule({
             </thead>
             <tbody className={cn("divide-y", divider)}>
               {logs.length === 0 ? (
-                <tr><td colSpan={4} className="px-5 py-10 text-center text-xs text-slate-500">No matching audit events recorded yet.</td></tr>
+                <tr><td colSpan={4} className={cn("px-5 py-10 text-center text-xs", dark ? "text-slate-400" : "text-slate-600")}>No matching audit events recorded yet.</td></tr>
               ) : (
                 logs.map((log) => (
                   <tr key={log.id}>
-                    <td className="px-5 py-3 font-mono text-xs text-slate-500">{new Date(log.createdAt).toLocaleString("en-GB")}</td>
+                    <td className={cn("px-5 py-3 font-mono text-xs", dark ? "text-slate-300" : "text-slate-700")}>{new Date(log.createdAt).toLocaleString("en-GB")}</td>
                     <td className="px-5 py-3">
                       <p className="text-xs font-medium">{log.actorEmail}</p>
-                      <p className="font-mono text-[10px] text-slate-500">{log.actorRole}</p>
+                      <p className={cn("font-mono text-[10px]", dark ? "text-slate-400" : "text-slate-600")}>{log.actorRole}</p>
                     </td>
-                    <td className="px-5 py-3 font-mono text-xs text-[#287BFF]">{log.action}</td>
-                    <td className="px-5 py-3 font-mono text-xs text-slate-500">{log.entityType} {log.entityId ? `· ${log.entityId}` : ""}</td>
+                    <td className={cn("px-5 py-3 font-mono text-xs font-medium", dark ? "text-[#48D8FF]" : "text-blue-700")}>{log.action}</td>
+                    <td className={cn("px-5 py-3 font-mono text-xs", dark ? "text-slate-300" : "text-slate-700")}>{log.entityType} {log.entityId ? `· ${log.entityId}` : ""}</td>
                   </tr>
                 ))
               )}

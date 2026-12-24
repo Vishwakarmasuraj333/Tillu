@@ -3,7 +3,7 @@ import { mapAdminRoleToWorkspaceRole, readSaasStore } from "@/lib/admin-store";
 import {
   parseCookieHeader,
   verifySameOriginCsrf,
-  verifyWorkspaceSessionPayload,
+  verifyWorkspaceSessionWithMeta,
   WORKSPACE_COOKIE_NAME,
 } from "@/lib/security";
 import type { WorkspaceSessionUser } from "@/types/admin";
@@ -43,8 +43,8 @@ export async function authenticateWorkspaceRequest(
     request.headers.get("cookie"),
     WORKSPACE_COOKIE_NAME
   );
-  const decoded = verifyWorkspaceSessionPayload(cookieVal);
-  if (!decoded) {
+  const verified = verifyWorkspaceSessionWithMeta(cookieVal);
+  if (!verified) {
     return {
       ok: false,
       response: NextResponse.json(
@@ -53,8 +53,9 @@ export async function authenticateWorkspaceRequest(
       ),
     };
   }
+  const decoded = verified.user;
 
-  // Live DB/store check ensures deactivated users or deleted orgs lose access immediately
+  // Live DB/store check ensures deactivated users, password resets, or deleted orgs lose access immediately
   const store = await readSaasStore();
   const record = store.adminUsers.find((u) => u.id === decoded.userId);
   if (!record || !record.active || !record.organizationId) {
@@ -65,6 +66,19 @@ export async function authenticateWorkspaceRequest(
         { status: 401 }
       ),
     };
+  }
+
+  if (record.passwordChangedAt && typeof verified.iat === "number") {
+    const changedSec = Math.floor(new Date(record.passwordChangedAt).getTime() / 1000);
+    if (verified.iat < changedSec) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { ok: false, message: "Session expired after password change. Please sign in again." },
+          { status: 401 }
+        ),
+      };
+    }
   }
 
   const orgExists = store.organizations.some((o) => o.id === record.organizationId);

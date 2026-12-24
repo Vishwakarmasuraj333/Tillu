@@ -30,10 +30,10 @@ export default function TermsPage() {
           </p>
           <h2 className="text-xl font-semibold text-white">2. Pricing &amp; Configurations</h2>
           <p>
-            Published tier figures (£99, £199 and £299 per stand per month)
-            reflect standard plans referenced on tillu.co.uk and remain subject
-            to formal quotation based on event scale, customizations and support
-            requirements.
+            Published tier figures reflect Hosted by Tillu plans (£99, £199 and
+            £299 per stand per month) and Self Managed V1.0 one-time licensing
+            (£10,000, £20,000 and £30,000) and remain subject to formal quotation
+            based on event scale, customizations and support requirements.
           </p>
           <h2 className="text-xl font-semibold text-white">3. Acceptable Use</h2>
           <p>
