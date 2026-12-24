@@ -4,12 +4,12 @@ Production-ready Next.js 15 (App Router + TypeScript + Tailwind CSS v4) marketin
 
 ## Highlights
 
-- **Public Website:** Home, Features (7-tab tour + official YouTube walkthrough `FkZXOwwthsQ`), Pricing (Hosted by Tillu: £99 / £199 / £299 per stand/month + Self Managed quote), About Us, Gallery (10 high-resolution spaces + lightbox), Blog (search, filter, pagination, detail pages), Contact, Request Demo, Privacy, Terms, `robots.txt`, and `sitemap.xml`.
+- **Public Website:** Home, Features (7-tab tour + official YouTube walkthrough `-qXNG-DwYjI`), Pricing (Hosted by Tillu: £99 / £199 / £299 per stand/month + Self Managed V1.0: £10,000 / £20,000 / £30,000 one-time), About Us, Gallery (5-tab showcase + 8-photo official bento collage & lightbox), Blog (search, filter, pagination, detail pages), Contact, Request Demo, Privacy, Terms, `robots.txt`, and `sitemap.xml`.
 - **Visual & Motion System:** Deep navy / electric blue / bright cyan palette, Three.js / React Three Fiber 3D hero with WebGL fallback, 8 reusable `AnimatedBackground` variants, top-down word drop animations, cursor spotlight cards, glossy hover sheen, and full `prefers-reduced-motion` support.
 - **Enterprise SaaS Admin Console (`/admin`):** 5 RBAC roles, HMAC-signed `HttpOnly` sessions with live revocation, organizations, customers, events, subscriptions, CRM enquiries with internal notes, safe formula-escaped CSV export, notifications, and audit logs.
 - **Customer Workspace (`/workspace`):** Strictly tenant-isolated portal with organization profile, 2-step event creation wizard, team roles, subscription/billing view, 17-module event platform readiness matrix, and account settings.
 - **Billing & Email Adapters (env-gated):** Stripe Checkout, cancellation, and HMAC-SHA256 webhook sync (`POST /api/billing/webhook`); Resend email delivery and CRM webhooks with honest `not_configured` status persistence until credentials are provided.
-- **PostgreSQL Schema & Safe Migration:** Normalized 14-model schema in `prisma/schema.prisma` and idempotent transactional migration helper in `scripts/migrate-json-to-prisma.mjs` (supports `--dry-run`, `--execute`, `--verify`).
+- **PostgreSQL Schema & Safe Migration:** Normalized 15-model schema in `prisma/schema.prisma` and idempotent transactional migration helper in `scripts/migrate-json-to-prisma.mjs` (supports `--dry-run`, `--execute`, `--verify`).
 
 ## Local Development
 

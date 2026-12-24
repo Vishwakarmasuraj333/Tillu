@@ -60,8 +60,8 @@ export const CORE_PILLARS: {
     slug: "hybrid",
     title: "Hybrid Events",
     description:
-      "Unite onsite delegates and remote global audiences through the Tillu Mobile Event App and synchronized Hybrid Event Platform.",
-    image: "/images/solution-hybrid.jpg",
+      "Introducing Tillu Mobile Event App and Hybrid Event Platform: Elevating Engagement for Both In-Person and Virtual Participants",
+    image: "/official/hybrid-event.jpg",
     points: [
       "Live stream keynotes directly from stage to remote rooms",
       "Shared agendas, live polls and Q&A across both audiences",
@@ -72,8 +72,8 @@ export const CORE_PILLARS: {
     slug: "in-person",
     title: "In-Person Events",
     description:
-      "Elevate physical conferences and trade shows with digital check-in flows, interactive agendas and mobile attendee engagement.",
-    image: "/images/solution-inperson.jpg",
+      "Elevate the management of your physical events and create exceptional attendee experiences with the cutting-edge Tillu In-Person Events Technology.",
+    image: "/official/in-person.webp",
     points: [
       "Companion mobile event app for live floor navigation",
       "Real-time session feedback, polls and speaker Q&A",
@@ -84,13 +84,64 @@ export const CORE_PILLARS: {
     slug: "virtual",
     title: "Virtual Events",
     description:
-      "Deliver immersive, life-like online venues with full project support and global outreach built for conferences, expos and fairs.",
-    image: "/images/solution-virtual.jpg",
+      "Experience a wealth of features, full project support, and global outreach for diverse online events with the industry’s leading virtual event pioneer.",
+    image: "/official/virtual-events.webp",
     points: [
       "Custom 3D-style Lobby, Exhibit Hall and Auditorium",
       "1-on-1 video calls, Flyzoo chat and Zoom meeting rooms",
       "Email & SMS OTP secure registration and access control",
     ],
+  },
+];
+
+export const HOME_SLIDER_SOLUTIONS: {
+  slug: string;
+  title: string;
+  description: string;
+  image: string;
+  metricLabel: string;
+  metricValue: string;
+  href: string;
+}[] = [
+  {
+    slug: "webinars",
+    title: "Webinar",
+    description:
+      "Revitalize webinars: Say goodbye to fatigue. Create interactive sessions with live polls, Q&A, and more for an engaging audience experience.",
+    image: "/official/slider-webinar.jpg",
+    metricLabel: "Interaction",
+    metricValue: "Real-Time",
+    href: "/features#webinars",
+  },
+  {
+    slug: "virtual",
+    title: "Virtual Environment",
+    description:
+      "Transport your event audience to a virtual venue, offering an immersive experience that replicates the physical setting.",
+    image: "/official/slider-environment.png",
+    metricLabel: "Max Tier Capacity",
+    metricValue: "2,000+",
+    href: "/features#virtual",
+  },
+  {
+    slug: "networking",
+    title: "Networking & Matchmaking",
+    description:
+      "Act as a networking matchmaker, enabling attendees to broaden connections through impactful features.",
+    image: "/official/slider-networking.png",
+    metricLabel: "Connections",
+    metricValue: "1:1 & Group",
+    href: "/features#networking",
+  },
+  {
+    slug: "sponsorships",
+    title: "Event Sponsorships",
+    description:
+      "Provide event partners with exposure through our customizable sponsorship features, maximizing visibility opportunities.",
+    image: "/official/slider-sponsorship.png",
+    metricLabel: "Visibility",
+    metricValue: "Customizable",
+    href: "/features#sponsorships",
   },
 ];
 
@@ -102,7 +153,7 @@ export const EVENT_SOLUTIONS: EventSolution[] = [
     tagline: "Immersive life-like digital venues without geographic limits.",
     description:
       "Host online conferences, trade shows, job fairs and virtual museums inside customizable venues that replicate the presence and clarity of a flagship physical space.",
-    image: "/images/solution-virtual.jpg",
+    image: "/official/slider-environment.png",
     highlights: [
       "Lobby, Auditorium & Exhibit Hall templates",
       "Asset & video spot configuration",
@@ -118,7 +169,7 @@ export const EVENT_SOLUTIONS: EventSolution[] = [
     tagline: "Coordinate physical floors with intelligent mobile technology.",
     description:
       "Streamline onsite registration, session agendas, exhibitor showcases and real-time audience polling from one cohesive enterprise control layer.",
-    image: "/images/solution-inperson.jpg",
+    image: "/official/in-person.webp",
     highlights: [
       "Branded companion mobile event app",
       "Instant polling & audience feedback",
@@ -134,7 +185,7 @@ export const EVENT_SOLUTIONS: EventSolution[] = [
     tagline: "One seamless experience for every room and time zone.",
     description:
       "Bridge physical auditoriums with worldwide virtual participants using synchronized live streams, interactive chat, meeting schedulers and cross-channel reporting.",
-    image: "/images/solution-hybrid.jpg",
+    image: "/official/hybrid-event.jpg",
     highlights: [
       "YouTube & Zoom live stream delivery",
       "Cross-channel Q&A and networking",
@@ -150,7 +201,7 @@ export const EVENT_SOLUTIONS: EventSolution[] = [
     tagline: "Replace passive broadcasts with active audience sessions.",
     description:
       "Eliminate webinar fatigue through dynamic agendas, live polling, moderated Q&A, feedback forms and instant organizer support chat built right into the stage view.",
-    image: "/images/solution-webinar.jpg",
+    image: "/official/slider-webinar.jpg",
     highlights: [
       "Live polls & structured Q&A",
       "Dynamic agenda management",
@@ -166,7 +217,7 @@ export const EVENT_SOLUTIONS: EventSolution[] = [
     tagline: "Turn attendance into qualified conversations and meetings.",
     description:
       "Connect attendees, buyers and exhibitors through dedicated networking rooms, Flyzoo group chat, 1-on-1 video calls, Calendly integration and meeting request tracking.",
-    image: "/images/venue-networking.jpg",
+    image: "/official/slider-networking.png",
     highlights: [
       "Calendly & meeting scheduler built in",
       "1-on-1 voice & video exhibitor calls",
@@ -182,7 +233,7 @@ export const EVENT_SOLUTIONS: EventSolution[] = [
     tagline: "High-visibility brand placements with measurable ROI.",
     description:
       "Give sponsors and exhibitors customizable booths, branded video spots, downloadable brochures, sales team portals and detailed visitor interaction reports.",
-    image: "/images/solution-sponsorship.jpg",
+    image: "/official/slider-sponsorship.png",
     highlights: [
       "Configurable booth size, colors & assets",
       "Brochure download & booth user reports",
@@ -360,7 +411,7 @@ export const VENUE_SPACES: VenueSpace[] = [
     subtitle: "First impressions engineered for scale.",
     description:
       "Welcome global attendees into an architectural digital atrium with intuitive wayfinding to auditoriums, exhibit halls, agendas and organizer support chat.",
-    image: "/images/venue-lobby.jpg",
+    image: "/official/venue-lobby.png",
     capabilities: [
       "Custom brand graphics & welcome videos",
       "Direct portals to halls, agenda & helpdesk",
@@ -374,7 +425,7 @@ export const VENUE_SPACES: VenueSpace[] = [
     subtitle: "Curated discovery across every partner stand.",
     description:
       "Showcase multiple exhibitors inside a spacious digital floor where attendees browse categories, enter booths, download brochures and launch instant conversations.",
-    image: "/images/venue-exhibit-hall.jpg",
+    image: "/official/venue-exhibit-hall.png",
     capabilities: [
       "Scalable stand layouts & booth customization",
       "Exhibitor directory with sales team presence",
@@ -388,7 +439,7 @@ export const VENUE_SPACES: VenueSpace[] = [
     subtitle: "Broadcast-grade clarity with interactive depth.",
     description:
       "Host live keynotes, panels and hybrid broadcasts supported by dynamic agendas, live polling, moderated Q&A and instant session feedback forms.",
-    image: "/images/venue-auditorium.jpg",
+    image: "/official/venue-auditorium.png",
     capabilities: [
       "YouTube & Zoom stream integration",
       "Synchronized live polls & audience Q&A",
@@ -402,7 +453,7 @@ export const VENUE_SPACES: VenueSpace[] = [
     subtitle: "A dedicated showroom built to convert.",
     description:
       "Equip sponsors with configurable stands displaying product videos, downloadable PDFs, photo galleries, Calendly schedulers and direct 1-on-1 video calls.",
-    image: "/images/venue-stand.jpg",
+    image: "/official/venue-single-stand.png",
     capabilities: [
       "Configurable asset & video display spots",
       "Brochure downloads & booth user logs",
@@ -416,7 +467,7 @@ export const VENUE_SPACES: VenueSpace[] = [
     subtitle: "Purposeful rooms for real business outcomes.",
     description:
       "Move beyond passive watching with dedicated conversation spaces, Flyzoo group chats, scheduled buyer-supplier calls and private meeting rooms.",
-    image: "/images/venue-networking.jpg",
+    image: "/official/venue-networking.png",
     capabilities: [
       "Group rooms & private 1-on-1 video calls",
       "Calendly-powered meeting coordination",
@@ -430,37 +481,43 @@ export const INDUSTRY_CATEGORIES: IndustryCategory[] = [
     id: "tradeshows",
     label: "Tradeshows & Conferences",
     summary:
-      "Connect global industry peers, share ideas and foster measurable commercial conversations across virtual, hybrid and live floors.",
+      "Connect global industry peers, share ideas and foster meaningful conversations.",
     solutions: [
       {
         title: "Virtual Trade Show Platform",
-        description: "Help businesses generate qualified sales leads across global regions.",
+        description: "Help businesses drive more sales leads",
         iconName: "Store",
+        iconImage: "/official/icon-tradeshow.png",
       },
       {
         title: "Virtual Conference Platform",
-        description: "Connect like-minded professionals and keynote speakers worldwide.",
+        description: "Connect like minded people from around the globe",
         iconName: "Presentation",
+        iconImage: "/official/icon-conference.png",
       },
       {
         title: "Virtual Exhibition Platform",
-        description: "Spark buyer interest with rich exhibitor stands and asset downloads.",
+        description: "Spark interest for exhibitor products and services",
         iconName: "LayoutGrid",
+        iconImage: "/official/icon-exhibition.png",
       },
       {
         title: "Virtual Product Launch Platform",
-        description: "Reveal new launches to global markets with synchronized showcases.",
+        description: "Sell to Global Markets with a Virtual Product Launch",
         iconName: "Rocket",
+        iconImage: "/official/icon-product-launch.png",
       },
       {
         title: "Virtual Food Show Platform",
-        description: "Connect international food buyers, distributors and suppliers.",
+        description: "Access Global Buyers & Suppliers at a Virtual Food Show",
         iconName: "Utensils",
+        iconImage: "/official/icon-food-show.png",
       },
       {
         title: "Virtual Auto Show Platform",
-        description: "Drive demand generation with immersive digital showcase rooms.",
+        description: "Rev Up Demand Generation With a Virtual Motor Show",
         iconName: "Car",
+        iconImage: "/official/icon-motor-show.png",
       },
     ],
   },
@@ -468,27 +525,43 @@ export const INDUSTRY_CATEGORIES: IndustryCategory[] = [
     id: "education",
     label: "Education",
     summary:
-      "Engage, inform and connect prospective students, faculty and global alumni through interactive virtual campus events.",
+      "Engage, delight and educate your global audience with virtual university events.",
     solutions: [
       {
-        title: "Virtual Open Days",
-        description: "Host department booths, live Q&A sessions and downloadable prospectuses.",
+        title: "Virtual University Job Platform",
+        description: "Connect Students and Employers With a Virtual University Job Fair",
+        iconName: "Briefcase",
+        iconImage: "/official/icon-tradeshow.png",
+      },
+      {
+        title: "Virtual Open Day Platform",
+        description: "Attract Admission Applications With a Virtual Open Day",
         iconName: "GraduationCap",
+        iconImage: "/official/icon-conference.png",
       },
       {
-        title: "Academic Symposia",
-        description: "Deliver multi-track lectures, live polling and structured feedback.",
+        title: "Virtual Education Platform",
+        description: "Connect Schools and Students with a Virtual Education Fair",
         iconName: "Presentation",
+        iconImage: "/official/icon-exhibition.png",
       },
       {
-        title: "Virtual Museum & Galleries",
-        description: "Curate enduring visual exhibitions with guided media spots.",
+        title: "Virtual Graduation Platform",
+        description: "Celebrate Your Students with a Virtual Graduation Ceremony",
         iconName: "LayoutGrid",
+        iconImage: "/official/icon-tradeshow.png",
       },
       {
-        title: "Alumni Networking Summits",
-        description: "Reunite international cohorts with scheduled 1-on-1 meeting rooms.",
+        title: "Virtual Alumni Networking Platform",
+        description: "Connect Your Alumni Worldwide with a Virtual Alumni Networking Event",
         iconName: "Users",
+        iconImage: "/official/icon-conference.png",
+      },
+      {
+        title: "Virtual Housing Fair Platform",
+        description: "Help Students Find Accommodations Easily with a Virtual Housing Fair",
+        iconName: "Building2",
+        iconImage: "/official/icon-exhibition.png",
       },
     ],
   },
@@ -496,27 +569,25 @@ export const INDUSTRY_CATEGORIES: IndustryCategory[] = [
     id: "recruitment",
     label: "Recruitment & HR",
     summary:
-      "Streamline talent discovery with branded virtual career fairs, employer booths and instant candidate interviews.",
+      "Streamline the hiring process with our virtual career and job fairs for recruiters.",
     solutions: [
       {
-        title: "Virtual Job Fairs",
-        description: "Connect hiring teams and candidates inside navigable employer halls.",
+        title: "Virtual Career Platform",
+        description: "Engage Top Talent with a Virtual Career Fair",
         iconName: "Briefcase",
+        iconImage: "/official/icon-tradeshow.png",
       },
       {
-        title: "Graduate Recruitment Expos",
-        description: "Reach university talent globally with live chat and scheduling.",
-        iconName: "GraduationCap",
-      },
-      {
-        title: "Company Onboarding Hubs",
-        description: "Guide new hires through interactive agendas and resource libraries.",
-        iconName: "Building2",
-      },
-      {
-        title: "1-on-1 Interview Rooms",
-        description: "Move seamlessly from booth discovery to private video screening.",
+        title: "Virtual Job Platform",
+        description: "Help Organizations Find Top Talent With a Virtual Job Fair",
         iconName: "Users",
+        iconImage: "/official/icon-conference.png",
+      },
+      {
+        title: "Virtual Diversity Hiring Fair Platform",
+        description: "Attract the Right Talent With a Virtual Diversity Hiring Fair",
+        iconName: "Building2",
+        iconImage: "/official/icon-conference.png",
       },
     ],
   },
@@ -524,27 +595,25 @@ export const INDUSTRY_CATEGORIES: IndustryCategory[] = [
     id: "internal",
     label: "Internal Events",
     summary:
-      "Unite distributed enterprise teams with town halls, leadership summits and collaborative company-wide showcases.",
+      "Educate and empower your employees with our virtual events for organizations.",
     solutions: [
       {
-        title: "Global Town Halls",
-        description: "Broadcast executive keynotes with live polls and transparent Q&A.",
-        iconName: "Presentation",
-      },
-      {
-        title: "Annual Sales Kickoffs",
-        description: "Energize regional teams through hybrid tracks and interactive stands.",
+        title: "Virtual Onboarding Fair",
+        description: "Set Your New Employees Up for Success With a Virtual Onboarding Fair",
         iconName: "Rocket",
+        iconImage: "/official/icon-tradeshow.png",
       },
       {
-        title: "Partner Enablement Days",
-        description: "Share training brochures, video modules and product briefings.",
+        title: "Virtual Benefits Fair Platform",
+        description: "Educate Employees About Benefits with a Virtual Benefits Fair",
         iconName: "Building2",
+        iconImage: "/official/icon-conference.png",
       },
       {
-        title: "Cross-Team Networking",
-        description: "Encourage meaningful connections across time zones and offices.",
-        iconName: "Users",
+        title: "Virtual Food Show Platform",
+        description: "Access Global Buyers & Suppliers at a Virtual Food Show",
+        iconName: "Utensils",
+        iconImage: "/official/icon-conference.png",
       },
     ],
   },
@@ -689,6 +758,146 @@ export const PRICING_TIERS: PricingTier[] = [
   },
 ];
 
+export const SELF_MANAGED_PRICING_TIERS: PricingTier[] = [
+  {
+    id: "standard",
+    name: "Standard",
+    monthlyPriceGbp: 10000,
+    unitLabel: "One time cost for V1.0",
+    visitorLimit: "Self-Managed Deployment",
+    description:
+      "Deploy Tillu V1.0 under your own branding and domain with core virtual venue, registration and live engagement tools.",
+    ctaLabel: "Contact Us",
+    features: [
+      "One time cost for V1.0",
+      "Customer Branding with domain",
+      "Registration",
+      "Login",
+      "Client Login",
+      "Manage Event",
+      "Event template (Lobby and Auditorium)",
+      "Manage Agenda",
+      "Feedback/Comment",
+      "Email OTP Login",
+      "SMS OTP Login",
+      "Live Polls",
+      "Support chat with organiser",
+      "Manage Assets",
+      "Configure Asset Spots",
+      "Configure Video Spots",
+      "Manage Photo Gallery",
+      "Manage Agency",
+      "Customise registration form",
+      "Customise login form",
+    ],
+  },
+  {
+    id: "essential",
+    name: "Essential",
+    monthlyPriceGbp: 20000,
+    unitLabel: "One time cost for V1.0",
+    visitorLimit: "Self-Managed Deployment",
+    badge: "Most Popular",
+    featured: true,
+    description:
+      "Full self-managed V1.0 edition adding exhibitor stalls, Flyzoo chat, Zoom links, reporting and meeting scheduling.",
+    ctaLabel: "Contact Us",
+    features: [
+      "One time cost for V1.0",
+      "Customer Branding with domain",
+      "Registration",
+      "Login",
+      "Client Login",
+      "Manage Event",
+      "Event template (Lobby and Auditorium)",
+      "Manage Agenda",
+      "Feedback/Comment",
+      "Email OTP Login",
+      "SMS OTP Login",
+      "Live Polls",
+      "Support chat with organiser",
+      "Manage Assets",
+      "Configure Asset Spots",
+      "Configure Video Spots",
+      "Manage Photo Gallery",
+      "Manage Agency",
+      "Customise registration form",
+      "Customise login form",
+      "Manage Exhibitors",
+      "Manage Stalls",
+      "Manage Stall sales team",
+      "Configure Exhibitor Spot",
+      "Change spot Size/Color",
+      "Photobooth",
+      "Flyzoo chat integration (V-O, V-E, V-V)",
+      "Zoom Meeting Link",
+      "Visitor Report",
+      "Feedback Report",
+      "Polling Report",
+      "Exhibitor Brochure Download Report",
+      "Exhibitor Meeting Request Report",
+      "Exhibitor Booth Total Users Report",
+      "Calendly Integration",
+      "Meeting Schedular",
+    ],
+  },
+  {
+    id: "enterprise",
+    name: "Enterprise",
+    monthlyPriceGbp: 30000,
+    unitLabel: "One time cost for V1.0",
+    visitorLimit: "Self-Managed Deployment",
+    description:
+      "Complete flagship self-managed V1.0 platform with 5 games, multi-platform live streaming, networking rooms and video calling.",
+    ctaLabel: "Contact Us",
+    features: [
+      "One time cost for V1.0",
+      "Customer Branding with domain",
+      "Registration",
+      "Login",
+      "Client Login",
+      "Manage Event",
+      "Event template (Lobby and Auditorium)",
+      "Manage Agenda",
+      "Feedback/Comment",
+      "Email OTP Login",
+      "SMS OTP Login",
+      "Live Polls",
+      "Support chat with organiser",
+      "Manage Assets",
+      "Configure Asset Spots",
+      "Configure Video Spots",
+      "Manage Photo Gallery",
+      "Manage Agency",
+      "Customise registration form",
+      "Customise login form",
+      "Manage Exhibitors",
+      "Manage Stalls",
+      "Manage Stall sales team",
+      "Configure Exhibitor Spot",
+      "Change spot Size/Color",
+      "Photobooth",
+      "Flyzoo chat integration (V-O, V-E, V-V)",
+      "Zoom Meeting Link",
+      "Visitor Report",
+      "Feedback Report",
+      "Polling Report",
+      "Exhibitor Brochure Download Report",
+      "Exhibitor Meeting Request Report",
+      "Exhibitor Booth Total Users Report",
+      "Calendly Integration",
+      "Configure Exhibitor Spot",
+      "Meeting Schedular",
+      "5 Games",
+      "Youtube/Video/Zoom Live Streaming",
+      "Networking Rooms",
+      "Group chat in Networking",
+      "Group Video Calls",
+      "1-1Video Call with Exhibitor",
+    ],
+  },
+];
+
 export const FEATURE_TOUR_TABS: {
   id: string;
   label: string;
@@ -704,7 +913,7 @@ export const FEATURE_TOUR_TABS: {
     title: "3D Environment",
     description:
       "Find qualified leads and reach out to a bigger audience by showcasing your products virtually, engaging customers with powerful interactive options.",
-    image: "/images/venue-exhibit-hall.jpg",
+    image: "/official/venue-exhibit-hall.png",
     sidebarStep: "Configure Lobby",
     highlights: [
       "Event Summary, Lobby & Child Hall setup",
@@ -718,7 +927,7 @@ export const FEATURE_TOUR_TABS: {
     title: "Chat, Poll and Q&A",
     description:
       "Keep audiences actively involved throughout keynotes and webinars with live polls, feedback/comments, Flyzoo chat integration and organizer support chat.",
-    image: "/images/solution-webinar.jpg",
+    image: "/official/slider-webinar.jpg",
     sidebarStep: "Configure Spots",
     highlights: [
       "Real-time Live Polls with downloadable Polling Report",
@@ -732,7 +941,7 @@ export const FEATURE_TOUR_TABS: {
     title: "Dynamic Agenda",
     description:
       "Publish clear, structured multi-track schedules inside your Lobby and Auditorium templates so delegates never miss keynotes, panels or launches.",
-    image: "/images/venue-auditorium.jpg",
+    image: "/official/venue-auditorium.png",
     sidebarStep: "Configure Agenda",
     highlights: [
       "Live agenda editing from the organizer portal",
@@ -746,7 +955,7 @@ export const FEATURE_TOUR_TABS: {
     title: "Networking Zone",
     description:
       "Turn casual visits into meaningful business connections with dedicated networking rooms, group chat spaces and Calendly-enabled meeting scheduling.",
-    image: "/images/venue-networking.jpg",
+    image: "/official/slider-networking.png",
     sidebarStep: "Configure Child",
     highlights: [
       "Dedicated Networking Rooms & group chat",
@@ -760,7 +969,7 @@ export const FEATURE_TOUR_TABS: {
     title: "Private Meeting Rooms",
     description:
       "Equip exhibitors and buyers with structured private spaces for confidential product demos, recruitment interviews and partner negotiations.",
-    image: "/images/venue-stand.jpg",
+    image: "/official/venue-single-stand.png",
     sidebarStep: "Configure Assets",
     highlights: [
       "Zoom Meeting Link integration per stand",
@@ -774,7 +983,7 @@ export const FEATURE_TOUR_TABS: {
     title: "Voice & Video Call",
     description:
       "Bridge distance naturally with built-in 1-on-1 exhibitor video calls, group video calls and multi-platform YouTube/Video/Zoom live streaming.",
-    image: "/images/solution-hybrid.jpg",
+    image: "/official/hybrid-event.jpg",
     sidebarStep: "Enter Show",
     highlights: [
       "1-1 Video Call with Exhibitor (Enterprise tier)",
@@ -788,7 +997,7 @@ export const FEATURE_TOUR_TABS: {
     title: "Easy Navigation",
     description:
       "Guide attendees effortlessly from Email/SMS OTP login into the Lobby, Exhibit Hall, Auditorium, Photobooth and 5 interactive games without confusion.",
-    image: "/images/venue-lobby.jpg",
+    image: "/official/venue-lobby.png",
     sidebarStep: "Event Summary",
     highlights: [
       "Customisable registration & login forms",
@@ -857,59 +1066,59 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: "g-lobby",
     title: "Architectural Grand Lobby",
     category: "Virtual Venues",
-    image: "/images/venue-lobby.jpg",
+    image: "/official/gallery-lobby.jpg",
     caption: "Customizable welcome atrium guiding global delegates across halls and stages.",
+    aspect: "wide",
+  },
+  {
+    id: "g-streamy",
+    title: "Streamy Flagship Lobby",
+    category: "Virtual Venues",
+    image: "/official/gallery-streamy-lobby.jpg",
+    caption: "Interactive 3D virtual atrium connecting attendees to keynotes and stands.",
+  },
+  {
+    id: "g-auditorium",
+    title: "Keynote Auditorium Stage",
+    category: "Broadcast",
+    image: "/official/gallery-auditorium.png",
+    caption: "Synchronized live streaming stage integrated with polls, Q&A and feedback.",
+  },
+  {
+    id: "g-sponsor-room",
+    title: "Sponsor & Exhibitor Lounge",
+    category: "Exhibition",
+    image: "/official/gallery-sponsor-room.png",
+    caption: "Dedicated sponsor room built for high-visibility branding and buyer meetings.",
     aspect: "wide",
   },
   {
     id: "g-exhibit",
     title: "Illuminated Exhibit Hall",
     category: "Exhibition",
-    image: "/images/venue-exhibit-hall.jpg",
+    image: "/official/venue-exhibit-hall.png",
     caption: "Structured digital floorplan hosting branded booths and downloadable assets.",
   },
   {
-    id: "g-auditorium",
-    title: "Keynote Auditorium Stage",
-    category: "Broadcast",
-    image: "/images/venue-auditorium.jpg",
-    caption: "Synchronized live streaming stage integrated with polls, Q&A and feedback.",
-  },
-  {
-    id: "g-hybrid",
-    title: "Global Hybrid Summit",
-    category: "Hybrid",
-    image: "/images/solution-hybrid.jpg",
-    caption: "Bridging live onsite audiences with worldwide remote delegates in real time.",
-    aspect: "wide",
-  },
-  {
     id: "g-stand",
-    title: "Luxury Single Exhibitor Stand",
+    title: "Branded Exhibitor Stand",
     category: "Exhibition",
-    image: "/images/venue-stand.jpg",
+    image: "/official/venue-single-stand.png",
     caption: "Dedicated sponsor showroom with video spots, brochures and 1-on-1 calls.",
   },
   {
     id: "g-networking",
     title: "Networking & Matchmaking Lounge",
     category: "Networking",
-    image: "/images/venue-networking.jpg",
-    caption: "Focused conversation pods supporting Flyzoo chat and scheduled video calls.",
+    image: "/official/slider-networking.png",
+    caption: "Focused conversation spaces supporting Flyzoo chat and scheduled video calls.",
   },
   {
     id: "g-webinar",
     title: "Interactive Webinar Control",
     category: "Broadcast",
-    image: "/images/solution-webinar.jpg",
+    image: "/official/slider-webinar.jpg",
     caption: "Designed to eliminate webinar fatigue through continuous audience interaction.",
-  },
-  {
-    id: "g-sponsor",
-    title: "Flagship Sponsorship Pavilion",
-    category: "Exhibition",
-    image: "/images/solution-sponsorship.jpg",
-    caption: "Elevated brand presence engineered to deliver transparent sponsor visibility.",
   },
   {
     id: "g-museum",
@@ -920,11 +1129,11 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     aspect: "wide",
   },
   {
-    id: "g-inperson",
-    title: "Connected In-Person Conference",
+    id: "g-hybrid",
+    title: "Connected Hybrid Conference",
     category: "Hybrid",
-    image: "/images/solution-inperson.jpg",
-    caption: "Onsite delegate experiences amplified through the Tillu mobile event app.",
+    image: "/official/hybrid-event.jpg",
+    caption: "Bridging live onsite audiences with worldwide remote delegates in real time.",
   },
 ];
 
@@ -941,7 +1150,7 @@ export const BLOG_POSTS: BlogPost[] = [
       name: "Tillu Editorial Team",
       role: "Event Strategy & Platform Specialists",
     },
-    coverImage: "/images/blog-engagement-tips.jpg",
+    coverImage: "/official/blog-1.png",
     featured: true,
     tags: ["Engagement", "Webinars", "Live Polls", "Virtual Venues"],
     sections: [
@@ -985,7 +1194,7 @@ export const BLOG_POSTS: BlogPost[] = [
       name: "Tillu Editorial Team",
       role: "UK Market Insights",
     },
-    coverImage: "/images/blog-future-tradeshows.jpg",
+    coverImage: "/official/blog-2.png",
     tags: ["London", "Virtual Exhibitions", "UK Events", "ROI"],
     sections: [
       {
@@ -1026,7 +1235,7 @@ export const BLOG_POSTS: BlogPost[] = [
       name: "Tillu Editorial Team",
       role: "Hybrid Architecture",
     },
-    coverImage: "/images/solution-hybrid.jpg",
+    coverImage: "/official/blog-3-full.png",
     tags: ["Hybrid Events", "Trade Shows", "Mobile App", "Matchmaking"],
     sections: [
       {
@@ -1062,26 +1271,29 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: "lisa-taylor-stone",
     quote:
-      "Attending the event was an incredible experience. The speakers were inspiring, the networking was invaluable, and the atmosphere was electric. It's a reminder of the unique power of in-person events in today's digital age. Can't wait for the next one!",
+      "Attending the event was an incredible experience. The speakers were inspiring, the networking was invaluable, and the overall atmosphere was electric. It's a reminder of the unique power of in-person events in today's digital age. Can't wait for the next one!",
     author: "Lisa Taylor-Stone",
     role: "Development Cooperation and Resource Mobilization",
     context: "In-Person Event",
+    avatar: "/official/avatar-lisa.png",
   },
   {
     id: "ian-bruce",
     quote:
-      "Attending the virtual event was a fantastic experience! The online platform was user friendly, sessions were top-notch, and networking opportunities were surprisingly engaging. Kudos to the organizers for a job well done!",
+      "Attending the virtual event was a fantastic experience! The online platform was user-friendly, sessions were top-notch, and networking opportunities were surprisingly engaging. Kudos to the organizers for a job well done!",
     author: "Ian Bruce",
     role: "Event Coordinator and School Account Manager",
     context: "Virtual Event",
+    avatar: "/official/avatar-ian.png",
   },
   {
     id: "jennifer-abraham",
     quote:
-      "Attending the hybrid event was a revelation! The seamless integration of virtual and in-person experiences created convenience without compromising engagement. It felt like I was right there, thanks to top-notch livestreams and interactive sessions. Kudos to the organizers for revolutionizing event experiences!",
+      "Attending the hybrid event was a revelation! The seamless integration of virtual and in-person experiences created convenience without compromising engagement. It felt like I was right there, thanks to top-notch live streams and interactive sessions. Kudos to the organizers for revolutionizing event experiences!",
     author: "Jennifer Abraham",
     role: "Professor and Technical Chair",
     context: "Hybrid Event",
+    avatar: "/official/avatar-jennifer.png",
   },
 ];
 
@@ -1091,21 +1303,21 @@ export const ABOUT_VISUAL_HIGHLIGHTS = [
     title: "Attractive 3D Virtual Lobbies",
     description:
       "Welcome your attendees with a stunning animated virtual lobby.",
-    image: "/images/venue-lobby.jpg",
+    image: "/official/venue-lobby.png",
   },
   {
     id: "auditoriums",
     title: "Virtual Auditoriums",
     description:
       "Host a series of webinars via an immersive virtual presentation hall.",
-    image: "/images/venue-auditorium.jpg",
+    image: "/official/venue-auditorium.png",
   },
   {
     id: "booths",
     title: "Interactive Exhibitor Booths",
     description:
       "Setup content-rich virtual booths that display videos, images, presentations, podcasts, job listings & more.",
-    image: "/images/venue-stand.jpg",
+    image: "/official/venue-single-stand.png",
   },
 ];
 

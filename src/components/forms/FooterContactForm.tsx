@@ -66,7 +66,7 @@ export function FooterContactForm() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Name"
-          className="w-full rounded-xl border border-white/14 bg-[#071426]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#48D8FF]/60 focus:outline-none"
+          className="w-full rounded-md border border-white/20 bg-white px-4 py-2.5 text-sm text-[#190134] placeholder:text-slate-500 focus:border-[#FFC400] focus:outline-none"
         />
       </div>
       <div>
@@ -80,7 +80,7 @@ export function FooterContactForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email"
-          className="w-full rounded-xl border border-white/14 bg-[#071426]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#48D8FF]/60 focus:outline-none"
+          className="w-full rounded-md border border-white/20 bg-white px-4 py-2.5 text-sm text-[#190134] placeholder:text-slate-500 focus:border-[#FFC400] focus:outline-none"
         />
       </div>
       <div>
@@ -94,12 +94,12 @@ export function FooterContactForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Message"
-          className="w-full resize-none rounded-xl border border-white/14 bg-[#071426]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#48D8FF]/60 focus:outline-none"
+          className="w-full resize-none rounded-md border border-white/20 bg-white px-4 py-2.5 text-sm text-[#190134] placeholder:text-slate-500 focus:border-[#FFC400] focus:outline-none"
         />
       </div>
 
       {feedback.kind === "ok" && (
-        <p className="flex items-start gap-2 text-[11px] text-[#48D8FF]" role="status">
+        <p className="flex items-start gap-2 text-[11px] text-[#FFC400]" role="status">
           <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{feedback.text}</span>
         </p>
@@ -113,7 +113,7 @@ export function FooterContactForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="btn-primary-glow inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#FFC400] px-5 py-2.5 text-sm font-bold text-[#190134] shadow-[0_10px_24px_-10px_rgba(255,196,0,0.65)] transition hover:-translate-y-0.5 hover:bg-[#ffd033] disabled:opacity-60"
       >
         {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Request Demo

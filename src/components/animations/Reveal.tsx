@@ -166,30 +166,34 @@ export function WordReveal({
     return () => clearTimeout(t);
   }, []);
 
-  const words = text.split(" ");
+  const words = text.split(" ").filter(Boolean);
   const Tag = as;
-  const startY = from === "top" ? -26 : 26;
+  const startY = from === "top" ? -34 : 34;
 
   return (
     <Tag ref={ref as never} className={cn(className)}>
       {words.map((word, index) => (
-        <motion.span
-          key={`${word}-${index}`}
-          className="inline-block pr-[0.26em] will-change-transform"
-          initial={false}
-          animate={
-            revealed
-              ? { y: 0, opacity: 1, filter: "blur(0px)" }
-              : { y: startY, opacity: 0.85, filter: "blur(2px)" }
-          }
-          transition={{
-            duration: 0.48,
-            delay: revealed ? delay + index * 0.035 : 0,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-        >
-          {word}
-        </motion.span>
+        <span key={`${word}-${index}`}>
+          <span className="inline-block overflow-hidden align-top pb-[0.12em] -mb-[0.12em]">
+            <motion.span
+              className="inline-block will-change-transform"
+              initial={false}
+              animate={
+                revealed
+                  ? { y: 0, opacity: 1, filter: "blur(0px)" }
+                  : { y: startY, opacity: 0.25, filter: "blur(5px)" }
+              }
+              transition={{
+                duration: 0.56,
+                delay: revealed ? delay + index * 0.05 : 0,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+            >
+              {word}
+            </motion.span>
+          </span>
+          {index < words.length - 1 ? " " : null}
+        </span>
       ))}
     </Tag>
   );
@@ -220,34 +224,34 @@ export function HeroWordDrop({
   return (
     <Tag className={cn(className)}>
       {words.map((word, index) => (
-        <span
-          key={`${word}-${index}`}
-          className="inline-block overflow-hidden align-top py-[0.04em]"
-        >
-          <motion.span
-            className="inline-block pr-[0.26em] will-change-transform"
-            initial={{ y: "-105%", opacity: 0, filter: "blur(4px)" }}
-            animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
-            transition={{
-              duration: 0.56,
-              delay: delay + index * stagger,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
-            {word}
-          </motion.span>
+        <span key={`${word}-${index}`}>
+          <span className="inline-block overflow-hidden align-top py-[0.04em] pb-[0.12em] -mb-[0.12em]">
+            <motion.span
+              className="inline-block will-change-transform"
+              initial={{ y: "-120%", opacity: 0, filter: "blur(6px)" }}
+              animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+              transition={{
+                duration: 0.62,
+                delay: delay + index * stagger,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+            >
+              {word}
+            </motion.span>
+          </span>
+          {index < words.length - 1 || accentWord ? " " : null}
         </span>
       ))}
       {accentWord && (
-        <span className="inline-block overflow-hidden align-top py-[0.04em]">
+        <span className="inline-block overflow-hidden align-top py-[0.04em] pb-[0.12em] -mb-[0.12em]">
           <motion.span
-            className="font-serif inline-block pr-[0.12em] text-[1.12em] font-normal italic text-gradient-electric will-change-transform"
-            initial={{ y: "-105%", opacity: 0, filter: "blur(4px)" }}
+            className="font-serif inline-block pr-[0.08em] text-[1.12em] font-normal italic text-gradient-electric will-change-transform"
+            initial={{ y: "-120%", opacity: 0, filter: "blur(6px)" }}
             animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
             transition={{
-              duration: 0.64,
-              delay: delay + words.length * stagger + 0.03,
-              ease: [0.22, 1, 0.36, 1],
+              duration: 0.68,
+              delay: delay + words.length * stagger + 0.04,
+              ease: [0.16, 1, 0.3, 1],
             }}
           >
             {accentWord}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 interface TilluLogoProps {
@@ -8,64 +9,200 @@ interface TilluLogoProps {
 }
 
 export function TilluLogo({ className, showWordmark = true }: TilluLogoProps) {
+  const uid = useId().replace(/:/g, "");
+  const frameGradId = `tilluFrame-${uid}`;
+  const glassFillId = `tilluGlass-${uid}`;
+  const sheenGradId = `tilluSheen-${uid}`;
+  const uGradId = `tilluU-${uid}`;
+  const frameClipId = `tilluClip-${uid}`;
+  const goldGlowId = `tilluGoldGlow-${uid}`;
+
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <svg
-        width="34"
-        height="34"
-        viewBox="0 0 36 36"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="shrink-0 drop-shadow-[0_0_14px_rgba(34,211,238,0.45)]"
-      >
-        <defs>
-          <linearGradient id="tilluCubeTop" x1="6" y1="3" x2="30" y2="18" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#38BDF8" />
-            <stop offset="1" stopColor="#2563EB" />
-          </linearGradient>
-          <linearGradient id="tilluCubeLeft" x1="5" y1="11" x2="18" y2="33" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#1D4ED8" />
-            <stop offset="1" stopColor="#0F172A" />
-          </linearGradient>
-          <linearGradient id="tilluCubeRight" x1="18" y1="16" x2="31" y2="31" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#22D3EE" />
-            <stop offset="1" stopColor="#3B82F6" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M18 3L31 10.5L18 18L5 10.5L18 3Z"
-          fill="url(#tilluCubeTop)"
+    <span
+      className={cn(
+        "group relative inline-flex items-center gap-2.5 select-none",
+        className
+      )}
+    >
+      {/* Luminous 3D perspective stage-frame emblem */}
+      <span className="relative inline-flex shrink-0 items-center justify-center">
+        {/* Soft volumetric halo behind the emblem */}
+        <span
+          aria-hidden="true"
+          className="animate-logo-aura pointer-events-none absolute -inset-1.5 rounded-full bg-[radial-gradient(circle,rgba(72,216,255,0.42)_0%,rgba(139,92,246,0.28)_48%,transparent_76%)] blur-[7px] transition-opacity duration-300 group-hover:opacity-100"
         />
-        <path
-          d="M5 10.5L18 18V33L5 25.5V10.5Z"
-          fill="url(#tilluCubeLeft)"
-          fillOpacity="0.92"
-        />
-        <path
-          d="M31 10.5L18 18V33L31 25.5V10.5Z"
-          fill="url(#tilluCubeRight)"
-          fillOpacity="0.88"
-        />
-        {/* Crisp stylized 'T' emblem across cube faces */}
-        <path
-          d="M11.5 10.5H24.5L18 14.3L11.5 10.5Z"
-          fill="#E0F2FE"
-        />
-        <path
-          d="M16.4 17.1L19.6 17.1V26.8L16.4 25V17.1Z"
-          fill="#F8FAFC"
-        />
-        <path
-          d="M18 3L31 10.5V25.5L18 33L5 25.5V10.5L18 3Z"
-          stroke="#7DD3FC"
-          strokeOpacity="0.55"
-          strokeWidth="0.9"
-        />
-      </svg>
+
+        <svg
+          width="42"
+          height="32"
+          viewBox="0 0 42 32"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          className="relative h-7.5 w-auto shrink-0 drop-shadow-[0_0_14px_rgba(72,216,255,0.58)] transition-transform duration-300 ease-out group-hover:scale-105 group-hover:drop-shadow-[0_0_20px_rgba(72,216,255,0.85)] sm:h-8.5"
+        >
+          <defs>
+            <linearGradient
+              id={frameGradId}
+              x1="2"
+              y1="3"
+              x2="40"
+              y2="29"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#6CE5FF" />
+              <stop offset="38%" stopColor="#287BFF" />
+              <stop offset="72%" stopColor="#9B6CFF" />
+              <stop offset="100%" stopColor="#48D8FF" />
+            </linearGradient>
+
+            <linearGradient
+              id={glassFillId}
+              x1="4"
+              y1="6"
+              x2="38"
+              y2="28"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#48D8FF" stopOpacity="0.28" />
+              <stop offset="50%" stopColor="#287BFF" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.34" />
+            </linearGradient>
+
+            <linearGradient
+              id={sheenGradId}
+              x1="0"
+              y1="0"
+              x2="14"
+              y2="0"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+              <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </linearGradient>
+
+            <radialGradient id={goldGlowId} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FFF6B8" stopOpacity="1" />
+              <stop offset="45%" stopColor="#FFC400" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#FFC400" stopOpacity="0" />
+            </radialGradient>
+
+            <clipPath id={frameClipId}>
+              <path d="M4.2 9.3L37.4 3.6V28.4L4.2 22.7V9.3Z" />
+            </clipPath>
+          </defs>
+
+          {/* Frosted luminous glass interior */}
+          <path
+            d="M4.2 9.3L37.4 3.6V28.4L4.2 22.7V9.3Z"
+            fill={`url(#${glassFillId})`}
+          />
+
+          {/* Subtle clipped diagonal gloss sheen sweep */}
+          <g clipPath={`url(#${frameClipId})`}>
+            <rect
+              x="0"
+              y="0"
+              width="14"
+              height="34"
+              fill={`url(#${sheenGradId})`}
+              className="animate-logo-sheen"
+            />
+            {/* Top specular rim reflection */}
+            <path
+              d="M4.2 9.3L37.4 3.6L37.4 8.2L4.2 12.6V9.3Z"
+              fill="#FFFFFF"
+              fillOpacity="0.14"
+            />
+          </g>
+
+          {/* Outer luminous gradient stage frame */}
+          <path
+            d="M4.2 9.3L37.4 3.6V28.4L4.2 22.7V9.3Z"
+            stroke={`url(#${frameGradId})`}
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+
+          {/* Crisp ultra-thin inner glass edge highlight */}
+          <path
+            d="M5.8 10.6L35.8 5.4V26.6L5.8 21.4V10.6Z"
+            stroke="#FFFFFF"
+            strokeOpacity="0.28"
+            strokeWidth="0.65"
+            strokeLinejoin="round"
+          />
+
+          {/* Inner corner viewfinder brackets */}
+          <path
+            d="M10.5 14V11.2L15.4 10.3"
+            stroke="#FFFFFF"
+            strokeWidth="1.95"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M31.2 18.2V21.5L26 20.6"
+            stroke="#FFC400"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Radiant golden live-stage spark inside the frame */}
+          <g className="animate-logo-spark">
+            <circle cx="32.2" cy="9.4" r="4.6" fill={`url(#${goldGlowId})`} />
+            <circle cx="32.2" cy="9.4" r="2" fill="#FFF3B0" />
+            <circle cx="32.2" cy="9.4" r="1.2" fill="#FFC400" />
+          </g>
+        </svg>
+      </span>
+
       {showWordmark && (
-        <span className="text-[22px] font-bold tracking-[-0.03em] text-white">
-          Till<span className="text-cyan-300">u</span>
+        <span className="inline-flex items-baseline text-[23px] leading-none font-extrabold tracking-[-0.03em] sm:text-[26px]">
+          <span className="bg-gradient-to-b from-white via-[#F7FAFF] to-[#BFDFFF] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(72,216,255,0.35)] transition-all duration-300 group-hover:drop-shadow-[0_2px_14px_rgba(72,216,255,0.65)]">
+            Till
+          </span>
+          <svg
+            viewBox="0 0 22 24"
+            className="ml-[0.5px] inline-block h-[0.76em] w-auto overflow-visible align-baseline drop-shadow-[0_0_12px_rgba(119,114,255,0.65)] transition-all duration-300 group-hover:drop-shadow-[0_0_16px_rgba(255,196,0,0.65)]"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id={uGradId}
+                x1="2"
+                y1="1"
+                x2="20"
+                y2="23"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor="#6CE5FF" />
+                <stop offset="40%" stopColor="#489BFF" />
+                <stop offset="72%" stopColor="#9B6CFF" />
+                <stop offset="100%" stopColor="#FFC400" />
+              </linearGradient>
+            </defs>
+            {/* Rich glowing U stroke */}
+            <path
+              d="M3.2 2.2V13.8C3.2 18.6 6.5 21.8 11 21.8C15.5 21.8 18.8 18.6 18.8 13.8V2.2"
+              stroke={`url(#${uGradId})`}
+              strokeWidth="4.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+            {/* Glossy specular core highlight */}
+            <path
+              d="M3.2 2.6V13.6C3.2 18.1 6.2 21.2 10.6 21.4"
+              stroke="#FFFFFF"
+              strokeOpacity="0.45"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </svg>
+          <span className="sr-only">U</span>
         </span>
       )}
     </span>

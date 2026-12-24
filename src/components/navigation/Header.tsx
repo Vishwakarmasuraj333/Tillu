@@ -106,13 +106,15 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link
-            href="/request-demo"
+          <a
+            href="https://digitalageexpo.com/free-ticket"
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn-primary-glow inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-semibold text-white"
           >
             Request Demo
             <ArrowUpRight className="h-4 w-4" />
-          </Link>
+          </a>
         </div>
 
         {/* Mobile menu button */}
@@ -165,14 +167,16 @@ export function Header() {
                 );
               })}
 
-              <Link
-                href="/request-demo"
+              <a
+                href="https://digitalageexpo.com/free-ticket"
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => setMobileOpen(false)}
                 className="btn-primary-glow mt-5 flex items-center justify-center gap-2 rounded-full px-6 py-4 text-base font-semibold text-white"
               >
                 Request a Demo
                 <ArrowUpRight className="h-4 w-4" />
-              </Link>
+              </a>
             </nav>
           </motion.div>
         )}

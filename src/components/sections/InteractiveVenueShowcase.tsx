@@ -12,7 +12,7 @@ import {
   MessageSquare,
   Users,
 } from "lucide-react";
-import { Reveal, SectionEyebrow } from "@/components/animations/Reveal";
+import { ImageReveal, Reveal, SectionEyebrow, WordReveal } from "@/components/animations/Reveal";
 import { AnimatedBackground } from "@/components/three/AnimatedBackground";
 import { VENUE_SPACES } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -66,17 +66,15 @@ export function InteractiveVenueShowcase() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
-          <SectionEyebrow index="04" label="Interactive Platform Preview" />
-          <h2 className="mt-6 text-[clamp(2rem,4vw,3.35rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-white">
-            Elevate Audience{" "}
-            <span className="font-serif text-[1.12em] font-normal italic text-gradient-electric">
-              Engagement
-            </span>
-          </h2>
+          <SectionEyebrow index="03" label="Interactive Platform Preview" />
+          <WordReveal
+            as="h2"
+            from="top"
+            text="Elevate Audience Engagement"
+            className="mt-6 text-[clamp(2rem,4vw,3.35rem)] leading-[1.12] font-semibold tracking-[-0.025em] text-white"
+          />
           <p className="mt-5 text-base leading-relaxed text-slate-300">
-            Explore Tillu&apos;s interactive virtual environments and preview
-            how organizers coordinate venues, exhibitors and event reporting in
-            one cohesive console.
+            Host a feature-packed event that delights and engages your audience.
           </p>
 
           {/* Mode Toggle */}
@@ -157,11 +155,14 @@ export function InteractiveVenueShowcase() {
                     transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                     className="grid overflow-hidden rounded-[1.5rem] bg-[#020817] lg:grid-cols-12"
                   >
-                    <div className="group relative aspect-[16/10] overflow-hidden lg:col-span-8 lg:aspect-auto lg:min-h-[430px]">
+                    <ImageReveal
+                      direction="left-to-right"
+                      className="group relative aspect-[16/10] bg-[#06122c] lg:col-span-8 lg:aspect-auto lg:min-h-[430px]"
+                    >
                       <img
                         src={activeVenue.image}
                         alt={activeVenue.title}
-                        className="img-cinematic animate-ken-burns h-full w-full object-cover"
+                        className="h-full w-full object-contain p-1 sm:p-2 lg:object-cover lg:p-0"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#020817]/55 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#020817]/65" />
                       <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-[#020617]/75 px-3.5 py-1.5 backdrop-blur-md">
@@ -170,7 +171,7 @@ export function InteractiveVenueShowcase() {
                           {activeVenue.label} View
                         </span>
                       </div>
-                    </div>
+                    </ImageReveal>
 
                     <div className="flex flex-col justify-center p-7 sm:p-9 lg:col-span-4">
                       <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">

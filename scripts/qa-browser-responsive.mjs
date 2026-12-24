@@ -306,9 +306,9 @@ async function run() {
     await navigate(`${BASE}/features`, 700);
     await client.eval(`document.querySelector('button[aria-label*="Play Tillu Virtual Exhibition"]')?.click()`);
     await sleep(450);
-    const ytSrc = await client.eval(`document.querySelector('iframe[src*="youtube-nocookie.com/embed/FkZXOwwthsQ"]')?.getAttribute('src') || ''`);
-    assert.ok(ytSrc.includes("FkZXOwwthsQ"), "Features YouTube play button should mount official Tillu embed iframe");
-    console.log("✓ Features YouTube click-to-play embed (FkZXOwwthsQ) verified");
+    const ytSrc = await client.eval(`document.querySelector('iframe[src*="youtube.com/embed/-qXNG-DwYjI"]')?.getAttribute('src') || ''`);
+    assert.ok(ytSrc.includes("-qXNG-DwYjI"), "Features YouTube play button should mount official Tillu embed iframe");
+    console.log("✓ Features YouTube click-to-play embed (-qXNG-DwYjI) verified");
 
     // 6. Admin Console UI Login & Navigation check
     await navigate(`${BASE}/admin`, 600);

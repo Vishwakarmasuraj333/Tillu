@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
-import { ImageReveal, Reveal, SectionEyebrow } from "@/components/animations/Reveal";
+import { ImageReveal, Reveal, SectionEyebrow, WordReveal } from "@/components/animations/Reveal";
 import { AnimatedBackground } from "@/components/three/AnimatedBackground";
 import { CORE_PILLARS } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -18,16 +18,15 @@ export function CorePillarsSection() {
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
           <SectionEyebrow index="01" label="Core Event Formats" />
-          <h2 className="mt-6 text-[clamp(2rem,4vw,3.35rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-white">
-            The Only Event Management Solution You Need for{" "}
-            <span className="font-serif text-[1.1em] font-normal italic text-gradient-electric">
-              All Your Events
-            </span>
-          </h2>
+          <WordReveal
+            as="h2"
+            from="top"
+            text="The Only Event Management Solution You Need for All Your Events"
+            className="mt-6 text-[clamp(2rem,4vw,3.35rem)] leading-[1.12] font-semibold tracking-[-0.025em] text-white"
+          />
           <p className="mt-5 text-base leading-relaxed text-slate-300 sm:text-lg">
-            Reach your audience wherever they choose to participate on a
-            customizable platform built across hybrid, in-person and virtual
-            formats.
+            Reach your audience where they want to be on a customizable event
+            platform.
           </p>
         </Reveal>
 

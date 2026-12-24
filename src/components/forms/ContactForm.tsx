@@ -244,17 +244,21 @@ export function ContactForm({ source = "contact_page" }: ContactFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="btn-primary-glow inline-flex w-full items-center justify-center gap-2 rounded-full px-8 py-4 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto"
+        className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#FFC400] px-9 py-3.5 text-sm font-bold text-[#2A0557] shadow-[0_12px_30px_-8px_rgba(255,196,0,0.75)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#ffd033] disabled:opacity-60 sm:w-auto"
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+        />
         {isSubmitting ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Sending Enquiry...
+            <Loader2 className="relative z-10 h-4 w-4 animate-spin" />
+            <span className="relative z-10">Sending Enquiry...</span>
           </>
         ) : (
           <>
-            Send Message
-            <Send className="h-4 w-4" />
+            <span className="relative z-10">Submit</span>
+            <Send className="relative z-10 h-4 w-4" />
           </>
         )}
       </button>

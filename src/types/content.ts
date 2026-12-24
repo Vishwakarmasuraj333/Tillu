@@ -62,6 +62,7 @@ export interface IndustryCategory {
   solutions: {
     title: string;
     description: string;
+    iconImage?: string;
     iconName:
       | "Store"
       | "Presentation"
@@ -125,6 +126,7 @@ export interface Testimonial {
   author: string;
   role: string;
   context: string;
+  avatar?: string;
 }
 
 export interface OfficeLocation {
